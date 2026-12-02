@@ -1,0 +1,20 @@
+name: 提建議／新功能
+description: 想要的新功能或改善
+title: "[建議] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想要什麼功能？
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 什麼情況下會用到？
+      description: 描述你現在怎麼做、哪裡不方便
+  - type: textarea
+    id: shots
+    attributes:
+      label: 參考圖或範例（選填）

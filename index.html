@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwNkM3NTUiLz48cGF0aCBkPSJNMTQgMTZhNCA0IDAgMCAxIDQtNGgyOGE0IDQgMCAwIDEgNCA0djIwTDM2IDUwSDE4YTQgNCAwIDAgMS00LTR6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTUwIDM2SDQwYTQgNCAwIDAgMC00IDR2MTB6IiBmaWxsPSIjQjhFRkNGIi8+PGNpcmNsZSBjeD0iMjUiIGN5PSIyNyIgcj0iMyIgZmlsbD0iIzA2Qzc1NSIvPjxjaXJjbGUgY3g9IjM5IiBjeT0iMjciIHI9IjMiIGZpbGw9IiMwNkM3NTUiLz48cGF0aCBkPSJNMjQgMzVxOCA3IDE2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzA2Qzc1NSIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="theme-color" content="#06C755">
-    <title>LINE 貼圖製作工作坊 v6 | 靜態與動態貼圖規範工具</title>
+    <title>LINE 貼圖製作工作坊 v7 | 靜態與動態貼圖規範工具</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -40,6 +40,22 @@
         }
     </script>
     <style>
+        /* v7：步驟列捲動後的精簡模式 */
+        #step-bar .step-tab, #step-bar .step-bar-inner, #step-bar .step-tab > div:first-child { transition: padding .15s, width .15s, height .15s; }
+        #step-bar.is-compact { box-shadow: 0 4px 12px -6px rgba(15,23,42,.18); }
+        #step-bar.is-compact .step-bar-inner { padding-top: .375rem; padding-bottom: .375rem; }
+        #step-bar.is-compact .step-tab { padding: .3rem .5rem; }
+        #step-bar.is-compact .step-tab > div:first-child { width: 1.5rem; height: 1.5rem; font-size: .75rem; margin-right: .5rem; }
+        #step-bar.is-compact .step-sub { display: none; }
+        /* v7：沒有作用中的顏色（不加底色、白邊 0）→ 色塊顯示紅色斜線 */
+        input[type=color].swatch-none { background: linear-gradient(to top right, transparent calc(50% - 1px), #ef4444 calc(50% - 1px), #ef4444 calc(50% + 1px), transparent calc(50% + 1px)), #fff; }
+        input[type=color].swatch-none::-webkit-color-swatch { opacity: 0; }
+        input[type=color].swatch-none::-moz-color-swatch { opacity: 0; }
+        /* v7：滑桿旁的數字輸入框 */
+        .num-box { width: 3.75rem; padding: .2rem .35rem; border: 1px solid #cbd5e1; border-radius: .5rem; font-size: .75rem; font-weight: 700; text-align: right; color: #0f172a; background: #fff; }
+        .num-box:focus { outline: none; border-color: #06C755; box-shadow: 0 0 0 2px rgba(6,199,85,.25); }
+        .num-box::-webkit-inner-spin-button { opacity: 1; }
+
         /* 透明棋盤格背景 */
         .checkerboard {
             background-color: #ffffff;
@@ -93,7 +109,7 @@
                     <i class="fa-brands fa-line text-2xl"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg sm:text-xl text-slate-900 leading-tight">LINE 貼圖製作與審核工作坊</h1>
+                    <h1 class="font-bold text-base sm:text-xl text-slate-900 leading-tight">LINE 貼圖製作與審核工作坊</h1>
                     <p class="text-xs text-slate-500 hidden sm:block">依 LINE Creators Market 公開規格輔助檢查，送審結果以官方為準</p>
                 </div>
             </div>
@@ -101,49 +117,49 @@
                 <a href="https://creator.line.me/zh-hant/guideline/sticker/" target="_blank" rel="noopener noreferrer" 
                    class="text-xs sm:text-sm px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition flex items-center gap-1.5">
                     <i class="fa-solid fa-book-open text-line"></i>
-                    <span>官方規範文件</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-60"></i>
+                    <span class="hidden sm:inline">官方規範文件</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-60 hidden sm:inline"></i>
                 </a>
                 <span id="draft-status" role="status" aria-live="polite" class="hidden md:inline text-[11px] font-bold text-slate-500"></span>
-                <button onclick="startNewProject()" class="text-xs sm:text-sm px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">開新專案</button>
+                <button onclick="startNewProject()" class="text-xs sm:text-sm px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition whitespace-nowrap" title="開新專案"><i class="fa-solid fa-file-circle-plus sm:hidden"></i><span class="hidden sm:inline">開新專案</span></button>
                 <button onclick="openDemoModal()" class="text-xs sm:text-sm px-3 py-2 rounded-lg bg-line/10 hover:bg-line/20 text-line-dark font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>一鍵填入範例貼圖</span>
+                    <span class="hidden sm:inline">一鍵填入範例貼圖</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- 步驟進度條 -->
-    <div class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div class="grid grid-cols-4 gap-2 sm:gap-4">
+    <!-- 步驟進度條（v7：捲動時固定在頂端，並縮成精簡列） -->
+    <div id="step-bar" style="overflow-anchor:none" class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-16 z-20 transition-shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 step-bar-inner">
+            <div class="grid grid-cols-4 gap-1.5 sm:gap-4">
                 <button onclick="goToStep(1)" id="step-btn-1" class="step-tab flex items-center p-2 sm:p-3 rounded-xl border-2 border-line bg-line/5 text-left transition">
                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-line text-white font-bold flex items-center justify-center mr-2 sm:mr-3 shrink-0 text-sm">1</div>
                     <div class="overflow-hidden">
-                        <div class="text-[11px] text-line-dark font-bold uppercase tracking-wider">STEP 1</div>
-                        <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">專案規格設定</div>
+                        <div class="step-sub hidden sm:block text-[11px] text-line-dark font-bold uppercase tracking-wider">STEP 1</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-900 truncate"><span class="sm:hidden">規格</span><span class="hidden sm:inline">專案規格設定</span></div>
                     </div>
                 </button>
                 <button onclick="goToStep(2)" id="step-btn-2" class="step-tab flex items-center p-2 sm:p-3 rounded-xl border-2 border-transparent hover:bg-slate-50 text-left transition">
                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-200 text-slate-600 font-bold flex items-center justify-center mr-2 sm:mr-3 shrink-0 text-sm">2</div>
                     <div class="overflow-hidden">
-                        <div class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">STEP 2</div>
-                        <div class="text-xs sm:text-sm font-bold text-slate-700 truncate">畫布裁切與動態合成</div>
+                        <div class="step-sub hidden sm:block text-[11px] text-slate-400 font-bold uppercase tracking-wider">STEP 2</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 truncate"><span class="sm:hidden">編輯</span><span class="hidden sm:inline">畫布裁切與動態合成</span></div>
                     </div>
                 </button>
                 <button onclick="goToStep(3)" id="step-btn-3" class="step-tab flex items-center p-2 sm:p-3 rounded-xl border-2 border-transparent hover:bg-slate-50 text-left transition">
                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-200 text-slate-600 font-bold flex items-center justify-center mr-2 sm:mr-3 shrink-0 text-sm">3</div>
                     <div class="overflow-hidden">
-                        <div class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">STEP 3</div>
-                        <div class="text-xs sm:text-sm font-bold text-slate-700 truncate">清單管理與聊天預覽</div>
+                        <div class="step-sub hidden sm:block text-[11px] text-slate-400 font-bold uppercase tracking-wider">STEP 3</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 truncate"><span class="sm:hidden">清單</span><span class="hidden sm:inline">清單管理與聊天預覽</span></div>
                     </div>
                 </button>
                 <button onclick="goToStep(4)" id="step-btn-4" class="step-tab flex items-center p-2 sm:p-3 rounded-xl border-2 border-transparent hover:bg-slate-50 text-left transition">
                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-200 text-slate-600 font-bold flex items-center justify-center mr-2 sm:mr-3 shrink-0 text-sm">4</div>
                     <div class="overflow-hidden">
-                        <div class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">STEP 4</div>
-                        <div class="text-xs sm:text-sm font-bold text-slate-700 truncate">規範檢測與打包下載</div>
+                        <div class="step-sub hidden sm:block text-[11px] text-slate-400 font-bold uppercase tracking-wider">STEP 4</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 truncate"><span class="sm:hidden">打包</span><span class="hidden sm:inline">規範檢測與打包下載</span></div>
                     </div>
                 </button>
             </div>
@@ -236,99 +252,90 @@
         </section>
 
         <!-- ==================== STEP 2: 畫布裁切與動態合成工作台 ==================== -->
-        <section id="step-2" class="step-section hidden space-y-6">
-            <!-- 目前編輯槽位選擇列 -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-line/10 text-line-dark">正在編輯槽位</span>
-                    <span id="editor-save-status" role="status" aria-live="polite" class="text-xs font-bold text-slate-500">尚未儲存</span>
-                    <select id="active-slot-select" onchange="switchSlot(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-line">
-                        <!-- 由 JS 動態生成 main, tab, 01..N -->
-                    </select>
-                    <span id="slot-spec-badge" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
-                        規格：W240 × H240 px
-                    </span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="prevSlot()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
-                        <i class="fa-solid fa-chevron-left mr-1"></i>上一個
-                    </button>
-                    <button onclick="nextSlot()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
-                        下一個<i class="fa-solid fa-chevron-right ml-1"></i>
-                    </button>
-                    <button onclick="goToStep(3)" class="ml-2 px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                        查看全部清單 <i class="fa-solid fa-table-cells ml-1"></i>
-                    </button>
-                </div>
-            </div>
+        <section id="step-2" class="step-section hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+                <!-- ============ 左側：素材與調整 ============ -->
+                <div class="lg:col-span-5 space-y-4 order-2 lg:order-1">
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- 左側：編輯設定與圖片上傳 (5 cols) -->
-                <div class="lg:col-span-5 space-y-5">
-                    
-                    <!-- 檔案匯入卡片 -->
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                                <i class="fa-solid fa-cloud-arrow-up text-line"></i>
-                                <span id="upload-panel-title">① 匯入素材</span>
-                            </h3>
-                            <button onclick="generateSampleForCurrentSlot()" class="text-xs text-line-dark hover:underline font-bold">
-                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>產生測試圖案
-                            </button>
+                    <!-- 1 匯入 -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-line text-white text-[11px] flex items-center justify-center">1</span><span id="upload-panel-title">匯入圖片</span></h3>
+                            <button onclick="generateSampleForCurrentSlot()" class="text-[11px] text-slate-500 hover:text-line-dark font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>產生測試圖案</button>
                         </div>
-
-                        <!-- 拖曳上傳區 -->
-                        <label for="file-upload-input" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-line rounded-xl cursor-pointer bg-slate-50 hover:bg-line/5 transition p-4 text-center">
-                            <i class="fa-solid fa-images text-2xl text-slate-400 mb-2"></i>
+                        <label for="file-upload-input" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 hover:border-line rounded-xl cursor-pointer bg-slate-50 hover:bg-line/5 transition p-4 text-center">
+                            <i class="fa-solid fa-images text-2xl text-slate-400 mb-1.5"></i>
                             <p class="text-xs font-bold text-slate-700" id="upload-Instruction-main">點擊或拖曳圖片至此上傳</p>
                             <p class="text-[11px] text-slate-500 mt-1" id="upload-instruction-sub">支援 PNG / JPG / WebP，將自動轉為透明 PNG</p>
                             <input id="file-upload-input" type="file" accept="image/*" multiple class="hidden" onchange="handleFileUpload(event)">
                         </label>
-
-                        <!-- v6：可調整的去背工具 -->
-                        <details id="bg-details" class="mt-4 pt-3 border-t border-slate-100" open>
-                            <summary class="text-xs font-bold text-slate-700">去背（把純色背景轉為透明）</summary>
-                            <div class="mt-3 space-y-3">
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label for="bg-mode" class="block text-xs font-bold text-slate-600 mb-1">方式</label>
-                                        <select id="bg-mode" onchange="if (bgIsApplied()) removeBackgroundCurrent()" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white">
-                                            <option value="edge" selected>從邊緣去背（保留內部同色）</option>
-                                            <option value="key">綠幕（全圖去色）</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="bg-tol" class="block text-xs font-bold text-slate-600 mb-1">容許值 <span id="bg-tol-label" class="text-line-dark">48</span></label>
-                                        <input type="range" id="bg-tol" min="5" max="150" value="48" class="w-full accent-line"
-                                               oninput="document.getElementById('bg-tol-label').textContent = this.value"
-                                               onchange="if (bgIsApplied()) removeBackgroundCurrent()">
-                                    </div>
-                                </div>
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                                        <input type="checkbox" id="bg-feather" onchange="if (bgIsApplied()) removeBackgroundCurrent()" class="rounded text-line w-4 h-4">
-                                        <span>邊緣柔化（減少鋸齒與白邊）</span>
-                                    </label>
-                                    <div class="flex gap-2">
-                                        <button onclick="restoreBackgroundOriginal()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">還原原圖</button>
-                                        <button onclick="removeBackgroundCurrent()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
-                                            <i class="fa-solid fa-eraser mr-1"></i>套用去背
-                                        </button>
-                                    </div>
-                                </div>
-                                <p class="text-[11px] text-slate-500 leading-relaxed">背景色以圖片左上角為準。有殘留白邊就調高容許值，角色被吃掉就調低；套用後再調整，會從原圖重新計算。</p>
-                            </div>
-                        </details>
+                        <div class="mt-2 grid grid-cols-2 gap-2">
+                            <button onclick="openBatchUploadModal()" class="px-2 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5" title="一次選多張圖片，依序填進多個槽位">
+                                <i class="fa-solid fa-folder-plus text-line"></i><span>批次匯入多張</span>
+                            </button>
+                            <button onclick="openSliceModal()" class="px-2 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5" title="一張 AI 拼圖大圖切成多張，自動分到多個槽位">
+                                <i class="fa-solid fa-table-cells text-line"></i><span>切割 AI 拼圖</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- 尺寸、縮放與快速加字控制 -->
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-                        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-crop-simple text-line"></i>
-                            <span>② 調整大小與位置</span>
-                        </h3>
+                    <!-- 2 去背 -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-line text-white text-[11px] flex items-center justify-center">2</span>去背</h3>
+                            <button onclick="removeBgAllFromEditor()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] transition whitespace-nowrap" title="用目前的設定，幫所有貼圖去背"><i class="fa-solid fa-layer-group mr-1"></i>全部套用</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="bg-mode" class="block text-xs font-bold text-slate-600 mb-1">方式</label>
+                                    <select id="bg-mode" onchange="if (bgIsApplied()) removeBackgroundCurrent()" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                                        <option value="edge" selected>從邊緣去背</option>
+                                        <option value="key">綠幕（全圖去色）</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="bg-tol" class="block text-xs font-bold text-slate-600 mb-1">容許值 <span id="bg-tol-label" class="text-line-dark">48</span></label>
+                                    <input type="range" id="bg-tol" min="5" max="150" value="48" class="w-full accent-line mt-2"
+                                           oninput="document.getElementById('bg-tol-label').textContent = this.value"
+                                           onchange="if (bgIsApplied()) removeBackgroundCurrent()">
+                                </div>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="bg-feather" onchange="if (bgIsApplied()) removeBackgroundCurrent()" class="rounded text-line w-4 h-4">
+                                <span>邊緣柔化（減少鋸齒與白邊）</span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="restoreBackgroundOriginal()" class="py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition"><i class="fa-solid fa-rotate-left mr-1"></i>還原原圖</button>
+                                <button onclick="removeBackgroundCurrent()" class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition"><i class="fa-solid fa-eraser mr-1"></i>套用去背</button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-[11px] text-slate-500 leading-relaxed">有殘留白邊就調高容許值，角色被吃掉就調低。套用後再調整會從原圖重算。</p>
+                                <button onclick="restoreBgAllFromEditor()" class="shrink-0 text-[11px] text-slate-500 hover:text-slate-800 underline font-bold">全部還原原圖</button>
+                            </div>
+                        </div>
+                    </div>
 
+                    <!-- 3 大小與位置 -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-line text-white text-[11px] flex items-center justify-center">3</span>大小與位置</h3>
+                            <button onclick="resetTransform()" class="text-[11px] text-slate-500 hover:text-slate-800 font-bold"><i class="fa-solid fa-crosshairs mr-1"></i>置中重置</button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold text-slate-700">縮放 <span class="font-normal text-slate-400">（畫布上可用滾輪）</span></span>
+                                <span id="scale-val-label" class="font-bold text-line-dark">100%</span>
+                            </div>
+                            <input type="range" id="sticker-scale-range" min="30" max="400" value="100" oninput="updateTransform()" class="w-full accent-line">
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+                                <input type="checkbox" id="auto-margin-check" checked onchange="updateTransform()" class="rounded text-line focus:ring-line w-4 h-4">
+                                <span>保留 10px 安全邊距（推薦）</span>
+                            </label>
+                            <button onclick="trimEditorSources()" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-[11px] text-slate-700 font-bold" title="去背後圖片四周常留有空白，裁掉後角色就能放得更大"><i class="fa-solid fa-crop-simple mr-1"></i>裁掉透明邊</button>
+                        </div>
                         <!-- 畫布寬高調整：收進進階選項 -->
                         <details id="size-details">
                             <summary class="text-xs font-bold text-slate-700">畫布尺寸（進階，一般不用改）</summary>
@@ -345,24 +352,52 @@
                             </div>
                         </div>
                         </details>
+                    </div>
 
-                        <!-- 10px 留白與縮放 -->
+                    <!-- 4 外觀 -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-line text-white text-[11px] flex items-center justify-center">4</span>外觀</h3>
+                            
+                        </div>
                         <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="font-bold text-slate-700">圖案縮放比例</span>
-                                <span id="scale-val-label" class="font-bold text-line-dark">100%</span>
+                            <div class="flex justify-between items-center text-xs mb-1 gap-2">
+                                <span class="font-bold text-slate-700">白邊 <span class="font-normal text-slate-400">（0 = 不加）</span></span>
+                                <span class="flex items-center gap-2">
+                                    <input type="color" id="outline-color" value="#ffffff" oninput="updateTransform()" class="w-7 h-6 rounded cursor-pointer border border-slate-300" title="白邊顏色">
+                                    <span id="outline-val-label" class="font-bold text-line-dark w-10 text-right">0 px</span>
+                                    <button onclick="applyOutlineToAllFromEditor()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] transition whitespace-nowrap" title="所有貼圖都用這個白邊"><i class="fa-solid fa-layer-group mr-1"></i>全部套用</button>
+                                </span>
                             </div>
-                            <input type="range" id="sticker-scale-range" min="30" max="150" value="100" oninput="updateTransform()" class="w-full accent-line">
+                            <input type="range" id="outline-range" min="0" max="10" step="1" value="0" oninput="updateTransform()" class="w-full accent-line">
                         </div>
-
-                        <div class="flex items-center justify-between pt-1">
-                            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
-                                <input type="checkbox" id="auto-margin-check" checked onchange="updateTransform()" class="rounded text-line focus:ring-line w-4 h-4">
-                                <span>自動保留上下左右 10px 安全邊距 (推薦)</span>
-                            </label>
-                            <button onclick="resetTransform()" class="text-xs text-slate-500 hover:text-slate-800 underline">置中重置</button>
+                        <div class="pt-3 border-t border-slate-100">
+                            <!-- v7：背景底色（圓角／方形色塊墊在角色後面） -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="font-bold text-slate-700">背景底色</span>
+                                <div class="flex items-center gap-2">
+                                    <select id="bgfill-mode" onchange="updateTransform()" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                                        <option value="none" selected>不加（透明）</option>
+                                        <option value="round">圓角色塊</option>
+                                        <option value="rect">方形色塊</option>
+                                    </select>
+                                    <input type="color" id="bgfill-color" value="#fff3c4" oninput="if (document.getElementById('bgfill-mode').value === 'none') { document.getElementById('bgfill-mode').value = 'round'; setEditorDirty(true); } updateTransform()" class="w-7 h-6 rounded cursor-pointer border border-slate-300" title="底色">
+                                    <button onclick="applyBgFillToAllFromEditor()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] transition whitespace-nowrap" title="所有貼圖都用這個底色"><i class="fa-solid fa-layer-group mr-1"></i>全部套用</button>
+                                </div>
+                            </div>
+                            <div id="bgfill-radius-row" class="hidden">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-bold text-slate-700">圓角大小</span>
+                                    <span id="bgfill-radius-label" class="font-bold text-line-dark">40 px</span>
+                                </div>
+                                <input type="range" id="bgfill-radius" min="4" max="120" value="40" oninput="updateTransform()" class="w-full accent-line">
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-slate-500 leading-snug">色塊畫在 10px 安全邊距內，四周仍保持透明。方形色塊在步驟 4 會被提醒，按「這是方形設計」確認即可。</p>
+                            </div>
                         </div>
-
+                        </div>
                         <!-- 貼圖加字輔助：收進選填區 -->
                         <details id="text-details" class="pt-3 border-t border-slate-100">
                             <summary class="text-xs font-bold text-slate-700">加上文字（選填）</summary>
@@ -383,7 +418,7 @@
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-sm text-purple-950 flex items-center gap-2">
                                 <i class="fa-solid fa-film text-purple-600"></i>
-                                <span>③ 動畫時間設定</span>
+                                <span>動畫時間設定</span>
                             </h3>
                             <span id="apng-status-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
                                 符合整數秒規範
@@ -443,28 +478,63 @@
                             </label>
                         </div>
                     </div>
-
                 </div>
 
-                <!-- 右側：互動預覽畫布與儲存槽位 (7 cols) -->
-                <div class="lg:col-span-7 flex flex-col space-y-5">
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex-1 flex flex-col justify-between">
-                        <!-- 畫布頂部工具列 -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-                            <div class="flex items-center gap-3">
-                                <span class="text-xs font-bold text-slate-700">畫布預覽背景：</span>
-                                <div class="inline-flex rounded-lg p-1 bg-slate-100">
-                                    <button onclick="setCanvasBg('light')" id="bg-btn-light" class="px-2.5 py-1 rounded-md text-xs font-bold bg-white shadow-sm text-slate-800">淺色棋盤</button>
-                                    <button onclick="setCanvasBg('dark')" id="bg-btn-dark" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-600">深色棋盤</button>
-                                    <button onclick="setCanvasBg('chat')" id="bg-btn-chat" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-600">LINE 聊天藍</button>
-                                </div>
+                <!-- ============ 右側：貼圖導覽＋預覽（手機上排最前面）============ -->
+                <div class="lg:col-span-7 order-1 lg:order-2 lg:sticky lg:top-[7.5rem] lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto rounded-2xl">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col">
+                        <!-- 槽位導覽 -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="prevSlot()" class="w-9 h-9 shrink-0 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition" title="上一張（←）" aria-label="上一張"><i class="fa-solid fa-chevron-left"></i></button>
+                            <select id="active-slot-select" onchange="switchSlot(this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-line">
+                            </select>
+                            <button onclick="nextSlot()" class="w-9 h-9 shrink-0 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition" title="下一張（→）" aria-label="下一張"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button onclick="goToStep(3)" class="h-9 shrink-0 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition" title="查看全部清單"><i class="fa-solid fa-table-cells"></i><span class="hidden sm:inline ml-1.5">全部清單</span></button>
+                        </div>
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px]">
+                            <span id="slot-spec-badge" class="text-slate-500">規格：W240 × H240 px</span>
+                            <span class="flex items-center gap-3">
+                                <span class="hidden sm:inline text-slate-400"><kbd class="px-1 rounded border border-slate-300 bg-slate-50 font-mono">←</kbd> <kbd class="px-1 rounded border border-slate-300 bg-slate-50 font-mono">→</kbd> 切換</span>
+                                <label class="flex items-center gap-1 text-[11px] font-bold text-slate-600 cursor-pointer" title="停止操作約 1 秒後自動存進槽位；切換貼圖時也會先存好">
+                                    <input type="checkbox" id="autosave-check" onchange="setAutoSave(this.checked)" class="rounded text-line w-3.5 h-3.5">自動儲存</label>
+                                <span id="editor-save-status" role="status" aria-live="polite" class="text-xs font-bold text-slate-500">尚未儲存</span>
+                            </span>
+                        </div>
+                        <!-- 全部貼圖縮圖列 -->
+                        <div id="slot-strip" class="mt-3 flex gap-2 overflow-x-auto pb-2 -mx-1 px-1" role="listbox" aria-label="選擇要編輯的貼圖"></div>
+
+                        <!-- 工具列：編輯工具（左）／預覽設定（右） -->
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div class="inline-flex rounded-lg p-1 bg-slate-100">
+                                <button onclick="setEditorTool('move')" id="tool-btn-move" class="px-2.5 py-1 rounded-md text-xs font-bold bg-white shadow-sm text-slate-800" title="拖曳移動位置（V）"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>移動</button>
+                                <button onclick="setEditorTool('erase')" id="tool-btn-erase" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-600" title="擦掉多餘的邊緣（E）"><i class="fa-solid fa-eraser mr-1"></i>擦除</button>
+                                <button onclick="setEditorTool('restore')" id="tool-btn-restore" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-600" title="把擦過或被切掉的地方刷回來（R）"><i class="fa-solid fa-paintbrush mr-1"></i>還原</button>
                             </div>
-                            <label class="flex items-center gap-1.5 text-xs font-bold text-rose-600 cursor-pointer">
-                                <input type="checkbox" id="show-guide-check" checked onchange="renderEditorCanvas()" class="rounded text-rose-600">
-                                <span>顯示安全框線／保留區</span>
+                            <div class="flex items-center gap-2">
+                                <div class="inline-flex rounded-lg p-1 bg-slate-100" title="預覽背景">
+                                    <button onclick="setCanvasBg('light')" id="bg-btn-light" class="px-2 py-1 rounded-md text-xs font-bold bg-white shadow-sm text-slate-800">淺色</button>
+                                    <button onclick="setCanvasBg('dark')" id="bg-btn-dark" class="px-2 py-1 rounded-md text-xs font-bold text-slate-600">深色</button>
+                                    <button onclick="setCanvasBg('chat')" id="bg-btn-chat" class="px-2 py-1 rounded-md text-xs font-bold text-slate-600">聊天室</button>
+                                </div>
+                                <label class="flex items-center gap-1.5 text-xs font-bold text-rose-600 cursor-pointer" title="顯示安全框線／保留區">
+                                    <input type="checkbox" id="show-guide-check" checked onchange="renderEditorCanvas()" class="rounded text-rose-600">
+                                    <span>框線</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="brush-options" class="hidden mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700">大小 <span id="brush-size-label" class="text-line-dark w-6">24</span>
+                                <input type="range" id="brush-size" min="4" max="160" value="24" oninput="setBrushSize(this.value)" class="w-24 sm:w-28 accent-line">
                             </label>
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer" title="勾選：連原本的白底一起刷回來（補被去背吃掉的白邊）；不勾：只刷回圖案">
+                                <input id="brush-with-bg" type="checkbox" class="rounded text-line w-4 h-4">還原時帶回白底</label>
+                            <span class="flex items-center gap-1.5 ml-auto">
+                                <button onclick="brushUndo()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700" title="復原（Ctrl+Z）"><i class="fa-solid fa-rotate-left mr-1"></i>復原</button>
+                                <button onclick="brushResetFrame()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700">重來</button>
+                            </span>
                         </div>
 
+                        <div class="mt-3">
                         <!-- 畫布主要容器 -->
                         <div class="flex-1 flex flex-col items-center justify-center py-6 bg-slate-100/70 rounded-2xl border border-slate-200/80 relative min-h-[360px]">
                             <div id="canvas-wrapper" class="checkerboard shadow-lg relative transition-colors duration-200 flex items-center justify-center">
@@ -475,6 +545,7 @@
                                 <span id="live-dim-indicator" class="font-mono font-bold text-slate-700">370 × 320 px (偶數合格)</span>
                             </div>
                             <div id="slot-tip" class="hidden mt-3 mx-4 px-3 py-2 rounded-lg bg-sky-50 border border-sky-200 text-[11px] leading-relaxed text-sky-800 font-medium text-center"></div>
+                        </div>
                         </div>
 
                         <!-- 動態影格膠卷列 (僅在動態模式顯示) -->
@@ -495,35 +566,21 @@
                             </div>
                         </div>
 
-                        <!-- v6：壓縮比較 -->
-                        <div class="mt-4 pt-4 border-t border-slate-100">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs text-slate-600">輸出壓縮：<strong id="compress-choice-label" class="text-slate-900">自動</strong></span>
-                                <button onclick="openCompressCompare()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition">
-                                    <i class="fa-solid fa-scale-balanced mr-1"></i>比較壓縮選項
-                                </button>
+                        <!-- 儲存列 -->
+                        <div class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                            <button onclick="deleteSlot(state.activeSlotId)" class="w-10 h-10 shrink-0 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition" title="刪除這張" aria-label="刪除這張"><i class="fa-solid fa-trash-can"></i></button>
+                            <div class="relative">
+                                <button onclick="toggleMoreMenu(event)" class="h-10 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition" aria-haspopup="true"><i class="fa-solid fa-ellipsis mr-1"></i>更多</button>
+                                <div id="more-menu" class="hidden absolute left-0 bottom-12 z-30 w-64 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 text-xs">
+                                    <button onclick="closeMoreMenu(); autoSyncMainAndTab()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 font-bold text-slate-700"><i class="fa-solid fa-clone mr-2 text-amber-600"></i>用這張產生 main 與 tab</button>
+                                    <button onclick="closeMoreMenu(); openCompressCompare()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 font-bold text-slate-700"><i class="fa-solid fa-scale-balanced mr-2 text-slate-500"></i>比較壓縮選項 <span class="font-normal text-slate-400">（目前：<span id="compress-choice-label">自動</span>）</span></button>
+                                </div>
                             </div>
-                            <div id="compress-panel" class="hidden mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                            <div class="flex-1"></div>
+                            <button onclick="saveCurrentSlot(false)" class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition"><i class="fa-solid fa-floppy-disk mr-1.5"></i>儲存</button>
+                            <button onclick="saveCurrentSlot(true)" class="h-10 px-4 rounded-xl bg-line hover:bg-line-dark text-white font-bold text-xs sm:text-sm shadow-md shadow-line/20 transition"><span>儲存並下一張</span><i class="fa-solid fa-arrow-right ml-1.5"></i></button>
                         </div>
-
-                        <!-- 儲存至槽位按鈕列 -->
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2">
-                                <button onclick="autoSyncMainAndTab()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 transition flex items-center gap-1.5" title="將目前貼圖自動縮放並套用到 main.png 與 tab.png">
-                                    <i class="fa-solid fa-clone"></i>
-                                    <span>同時設為主圖 (main) 與標籤圖 (tab)</span>
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <button onclick="saveCurrentSlot(false)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
-                                    <i class="fa-solid fa-floppy-disk mr-1.5"></i>儲存此槽位
-                                </button>
-                                <button onclick="saveCurrentSlot(true)" class="px-5 py-2.5 rounded-xl bg-line hover:bg-line-dark text-white font-bold text-xs sm:text-sm shadow-md shadow-line/20 transition">
-                                    <span>儲存並編輯下一張</span>
-                                    <i class="fa-solid fa-arrow-right ml-1.5"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <div id="compress-panel" class="hidden mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                     </div>
                 </div>
             </div>
@@ -534,21 +591,21 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 <!-- 左側：所有貼圖槽位總覽 (8 cols) -->
-                <div class="lg:col-span-8 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                        <div>
+                <div class="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 min-w-0">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                        <div class="min-w-0 flex-1 basis-64">
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                                 <i class="fa-solid fa-grip text-line"></i>
                                 <span>貼圖檔案清單總覽</span>
                             </h2>
                             <p class="text-xs text-slate-500 mt-0.5">點擊任一槽位可返回編輯，或點擊「預覽」在右側 LINE 聊天室中實測效果。</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openBatchUploadModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <button onclick="openBatchUploadModal()" class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-folder-plus text-line"></i>
                                 <span>批次匯入多張圖片</span>
                             </button>
-                            <button onclick="fillAllEmptySlotsWithDemo()" class="px-3.5 py-2 rounded-xl bg-line/10 hover:bg-line/20 text-line-dark font-bold text-xs transition flex items-center gap-1.5">
+                            <button onclick="fillAllEmptySlotsWithDemo()" class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-line/10 hover:bg-line/20 text-line-dark font-bold text-xs transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                                 <span>自動補齊空白槽位</span>
                             </button>
@@ -566,11 +623,11 @@
                             </div>
                         </div>
                         <div id="slots-filter" class="flex flex-wrap gap-2" role="group" aria-label="篩選槽位"></div>
-                        <p class="text-[11px] text-slate-500">可以把多張圖片直接拖到下方清單，依檔名順序批次匯入。</p>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">可以把多張圖片直接拖到下方清單，依檔名順序批次匯入。</p>
                     </div>
 
                     <!-- 槽位網格 -->
-                    <div id="slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    <div id="slots-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                         <!-- 由 JS 渲染 main.png, tab.png, 01.png ... -->
                     </div>
                 </div>
@@ -761,6 +818,17 @@
 
     </main>
 
+    <!-- v7：授權與回報問題 -->
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-slate-500">
+            <p>本工具永久免費，採 <a href="https://github.com/takemotobear/line-sticker-workshop/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-700 hover:text-line-dark underline">GPLv3</a> 授權，與 LINE 官方無關。圖片只在你的瀏覽器裡處理，不會上傳。</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="https://github.com/takemotobear/line-sticker-workshop/issues/new/choose" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition"><i class="fa-solid fa-bug mr-1"></i>回報 bug／提建議</a>
+                <a href="https://github.com/takemotobear/line-sticker-workshop" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition"><i class="fa-brands fa-github mr-1"></i>原始碼</a>
+            </div>
+        </div>
+    </footer>
+
     <!-- 批次上傳 Modal -->
     <div id="batch-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
@@ -771,7 +839,7 @@
                 </button>
             </div>
             <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-                您可以一次選取多張圖片（例如 8 張或 16 張），系統會自動將它們依序套用到 <code class="bg-slate-100 px-1 rounded">01.png</code>、<code class="bg-slate-100 px-1 rounded">02.png</code>...，並自動加上 10px 安全邊距與偶數尺寸校正！同時也會自動為您產生 <code class="bg-slate-100 px-1 rounded">main.png</code> 與 <code class="bg-slate-100 px-1 rounded">tab.png</code>。
+                您可以一次選取多張圖片（例如 8 張或 16 張），系統會自動將它們依序套用到 <code class="bg-slate-100 px-1 rounded">01.png</code>、<code class="bg-slate-100 px-1 rounded">02.png</code>...，並自動加上 10px 安全邊距與偶數尺寸校正！檔名是 <code class="bg-slate-100 px-1 rounded">main</code>、<code class="bg-slate-100 px-1 rounded">tab</code> 或 <code class="bg-slate-100 px-1 rounded">05</code> 這類序號的圖，會直接放進同名槽位。
             </p>
             <label class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-line rounded-xl cursor-pointer bg-line/5 hover:bg-line/10 transition p-4 text-center">
                 <i class="fa-solid fa-cloud-arrow-up text-3xl text-line mb-2"></i>
@@ -779,8 +847,95 @@
                 <span class="text-xs text-slate-500 mt-1">支援同時選取多張 PNG / JPG / WebP</span>
                 <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchFiles(event)">
             </label>
+            <label class="mt-3 flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input id="batch-fill-empty" type="checkbox" checked class="rounded text-line w-4 h-4">
+                只補進空的槽位（已做好的不覆蓋，刪除過的序號會被補上）
+            </label>
+            <label class="mt-2 flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input id="batch-make-main" type="checkbox" checked class="rounded text-line w-4 h-4">
+                <span>沒有 main／tab 檔時，用第一張產生 <code class="bg-slate-100 px-1 rounded">main.png</code> 與 <code class="bg-slate-100 px-1 rounded">tab.png</code> <span id="batch-main-note" class="font-normal text-amber-700"></span></span>
+            </label>
+            <label class="mt-2 flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input id="batch-removebg" type="checkbox" class="rounded text-line w-4 h-4">
+                匯入時自動去背（用步驟 2「去背工具」的設定）
+            </label>
             <div class="mt-5 flex justify-end">
                 <button onclick="closeBatchUploadModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- v7：網格切割視窗 -->
+    <div id="slice-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl p-6 space-y-4 max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-900"><i class="fa-solid fa-table-cells text-line mr-2"></i>切割 AI 拼圖</h3>
+                <button onclick="closeSliceModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <label id="slice-drop" for="slice-file" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-line rounded-xl cursor-pointer bg-line/5 hover:bg-line/10 transition p-4 text-center">
+                <i class="fa-solid fa-cloud-arrow-up text-3xl text-line mb-2"></i>
+                <span class="text-sm font-bold text-slate-800">選擇 AI 生成的拼圖大圖（例如 4×4 共 16 張）</span>
+                <span class="text-xs text-slate-500 mt-1">白底或透明底都可以</span>
+                <input id="slice-file" type="file" accept="image/*" class="hidden" onchange="sliceLoadFile(this.files[0]); this.value='';">
+            </label>
+            <div id="slice-body" class="hidden space-y-4">
+                <div class="bg-slate-100 rounded-xl p-2 flex justify-center overflow-auto" style="background-image:linear-gradient(45deg,#e2e8f0 25%,transparent 25%),linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e8f0 75%),linear-gradient(-45deg,transparent 75%,#e2e8f0 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;">
+                    <canvas id="slice-preview" class="max-w-full cursor-pointer" onclick="sliceToggleCellAt(event)" title="點一格可以取消或重新選取"></canvas>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div id="slice-info" class="text-xs font-bold text-slate-600"></div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">點預覽上的格子可以取消／選取要匯入的那張
+                            <button onclick="sliceSelectAll(true)" class="ml-2 underline font-bold text-line-dark">全選</button>
+                            <button onclick="sliceSelectAll(false)" class="ml-1 underline font-bold text-slate-600">全不選</button></div>
+                    </div>
+                    <button onclick="sliceChangeImage()" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700"><i class="fa-solid fa-arrows-rotate mr-1"></i>更換圖片</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">欄數（橫向）</label>
+                        <input id="slice-cols" type="number" min="1" max="12" value="4" oninput="sliceRefresh()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">列數（直向）</label>
+                        <input id="slice-rows" type="number" min="1" max="12" value="4" oninput="sliceRefresh()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">外圍留白 px</label>
+                        <input id="slice-margin" type="number" min="0" value="0" oninput="sliceRefresh()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 mb-1">每格內縮 px</label>
+                        <input id="slice-inset" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <button onclick="sliceAutoDetect(false)" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>自動偵測欄列數</button>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="slice-snap" type="checkbox" checked onchange="sliceRefresh()" class="rounded text-line w-4 h-4">切線貼齊貼紙之間的空白縫</label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700">背景色容許值
+                        <input id="slice-bgtol" type="number" min="5" max="150" value="40" onchange="if(slicer.img){sliceAnalyze();sliceRefresh();}" class="w-16 px-2 py-1 rounded border border-slate-300 text-xs font-bold"></label>
+                </div>
+                <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+                    <div class="text-xs font-bold text-slate-700">每一格切下來之後</div>
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="slice-removebg" type="checkbox" checked class="rounded text-line w-4 h-4">自動去背</label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700">去背容許值
+                            <input id="slice-tol" type="number" min="5" max="150" value="30" class="w-16 px-2 py-1 rounded border border-slate-300 text-xs font-bold"></label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="slice-feather" type="checkbox" class="rounded text-line w-4 h-4">邊緣柔化</label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="slice-frag" type="checkbox" class="rounded text-line w-4 h-4">清掉碰到切邊的小碎片（實驗）</label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="slice-trim" type="checkbox" checked class="rounded text-line w-4 h-4">裁掉透明邊</label>
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700">白邊 px
+                            <input id="slice-outline" type="number" min="0" max="10" value="0" class="w-14 px-2 py-1 rounded border border-slate-300 text-xs font-bold">
+                            <input id="slice-outline-color" type="color" value="#ffffff" class="w-7 h-6 rounded cursor-pointer border border-slate-300"></label>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">貼紙本身的白色外框和白底顏色一樣，去背時可能會一起被去掉；想保留白邊就調低容許值，或取消自動去背、之後在步驟 2 用擦除筆刷慢慢修。</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
+                        <select id="slice-fillmode" onchange="sliceFillModeChanged()" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                            <option value="empty">補進空的槽位（含已刪除的序號）</option>
+                            <option value="seq">從指定槽位依序填（會覆蓋）</option>
+                        </select>
+                        <select id="slice-start" class="hidden px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white"></select>
+                        <span id="slice-target-hint" class="font-normal text-slate-500"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="closeSliceModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">取消</button>
+                        <button onclick="sliceApply()" class="px-5 py-2 rounded-xl bg-line hover:bg-line-dark text-white font-bold text-sm shadow-md shadow-line/20">切割並填入槽位</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -864,7 +1019,15 @@
                 apngTargetSec: 2,  // 1, 2, 3, 4 秒
                 apngLoops: 2,      // 1 ~ 4 次
                 currentFrameIdx: 0,
-                isPlaying: true
+                isPlaying: true,
+                outline: 0,        // v7：白邊粗細（輸出 px）
+                outlineColor: '#ffffff',
+                bgFill: 'none',    // v7：none | round | rect
+                bgFillColor: '#fff3c4',
+                bgRadius: 40,
+                tool: 'move',      // v7：move | erase | restore
+                brushSize: 24,
+                brushHover: null
             }
         };
 
@@ -1115,11 +1278,19 @@
             try {
                 const sources = (slot._sourceBufs && slot._sourceBufs.length) ? slot._sourceBufs
                     : (await Promise.all((slot.sourceImages || []).map(sourceToBuffer))).filter(Boolean);
+                const bgSources = (slot._bgBufs && slot._bgBufs.length) ? slot._bgBufs
+                    : (await Promise.all((slot.bgOriginals || []).map(sourceToBuffer))).filter(Boolean);
+                let ctxRec = null;
+                if (slot._ctxRec) ctxRec = slot._ctxRec;
+                else if (slot.sliceCtx && slot.sliceCtx.raw) {
+                    const [rawB, cutB] = await Promise.all([sourceToBuffer(slot.sliceCtx.raw), sourceToBuffer(slot.sliceCtx.cut)]);
+                    if (rawB && cutB) ctxRec = { raw: rawB, cut: cutB, ox: slot.sliceCtx.ox, oy: slot.sliceCtx.oy };
+                }
                 const rec = {
                     type, id, bytes: slot.binaryBytes, dataUrl: slot.dataUrl, w: slot.w, h: slot.h,
                     isDemo: !!slot.isDemo, frameCount: slot.frameCount, durationSec: slot.durationSec, loops: slot.loops,
                     colors: slot.colors, alpha: slot.alpha, overlayText: slot.overlayText || '',
-                    editSettings: slot.editSettings || null, rectOk: !!slot.rectOk, sources
+                    editSettings: slot.editSettings || null, rectOk: !!slot.rectOk, sources, bgSources, sliceCtx: ctxRec
                 };
                 await idbReq(draftStore('slots', 'readwrite').put(rec, `${type}:${id}`));
                 draft.lastSaved = new Date();
@@ -1171,7 +1342,7 @@
                     const bucket = state.allSlots[r.type] || (state.allSlots[r.type] = {});
                     bucket[r.id] = {
                         id: r.id, filled: true, dataUrl: r.dataUrl, binaryBytes: r.bytes, w: r.w, h: r.h,
-                        sourceImages: [], _sourceBufs: r.sources || [], overlayText: r.overlayText || '',
+                        sourceImages: [], _sourceBufs: r.sources || [], _bgBufs: r.bgSources || [], _ctxRec: r.sliceCtx || null, overlayText: r.overlayText || '',
                         isDemo: !!r.isDemo, frameCount: r.frameCount, durationSec: r.durationSec, loops: r.loops,
                         colors: r.colors, alpha: r.alpha, sizeBytes: r.bytes.length,
                         editSettings: r.editSettings || undefined, rectOk: !!r.rectOk
@@ -1202,7 +1373,36 @@
         }
 
         // 還原的槽位先只有位元組；進編輯器時才把來源圖解回來（省記憶體）
+        async function bufToCanvas(buf) {
+            const bmp = await createImageBitmap(new Blob([buf], { type: 'image/png' }));
+            const c = document.createElement('canvas');
+            c.width = bmp.width; c.height = bmp.height;
+            c.getContext('2d').drawImage(bmp, 0, 0);
+            if (bmp.close) bmp.close();
+            return c;
+        }
         async function hydrateSlotSources(slot) {
+            if (slot._ctxRec) {
+                const cr = slot._ctxRec;
+                delete slot._ctxRec;
+                try { slot.sliceCtx = { raw: await bufToCanvas(cr.raw), cut: await bufToCanvas(cr.cut), ox: cr.ox, oy: cr.oy }; } catch (e) { /* 略過 */ }
+            }
+            const bgBufs = slot._bgBufs || [];
+            delete slot._bgBufs;
+            if (bgBufs.length) {
+                const bg = [];
+                for (const buf of bgBufs) {
+                    try {
+                        const bmp = await createImageBitmap(new Blob([buf], { type: 'image/png' }));
+                        const c = document.createElement('canvas');
+                        c.width = bmp.width; c.height = bmp.height;
+                        c.getContext('2d').drawImage(bmp, 0, 0);
+                        if (bmp.close) bmp.close();
+                        bg.push(c);
+                    } catch (e) { /* 略過 */ }
+                }
+                slot.bgOriginals = bg;
+            }
             const bufs = slot._sourceBufs || [];
             delete slot._sourceBufs;
             const out = [];
@@ -1283,9 +1483,9 @@
             return feather ? featherAlpha(c) : c;
         }
         function bgIsApplied() {
+            // v7：只要這張圖還留著去背前的原圖，就視為「已去背、可還原」（筆刷修過也算）
             const ed = state.editor;
-            return !!(ed.bgApplied && ed.bgOriginals && ed.bgApplied.length === ed.sourceImages.length
-                && ed.sourceImages.every((s, i) => s === ed.bgApplied[i]));
+            return !!(ed.bgOriginals && ed.bgOriginals.length && ed.bgOriginals.length === ed.sourceImages.length);
         }
         function restoreBackgroundOriginal() {
             const ed = state.editor;
@@ -1295,7 +1495,9 @@
             setEditorDirty(true);
             renderEditorCanvas();
             renderFramesStrip();
-            showToast('已還原成去背前的原圖');
+            ed.bgOriginals = null;
+            if (ed.sliceCtx && ed.sliceCtx._bgOx !== undefined) { ed.sliceCtx.ox = ed.sliceCtx._bgOx; ed.sliceCtx.oy = ed.sliceCtx._bgOy; }
+            showToast('已還原成去背前的原圖（記得按「儲存此槽位」）');
         }
 
         // ==================== v6：壓縮比較 ====================
@@ -1394,14 +1596,126 @@
         }
 
         // 方形圖案（招牌、卡片）會被判成「可能沒去背」，由使用者確認後降為提醒
-        function confirmRectDesign(id) {
-            const slot = state.slots[id];
-            if (!slot || !slot.filled) return;
-            slot.rectOk = true;
-            saveDraftSlot(state.type, id, slot);
+        function confirmRectDesign(idOrIds) {
+            const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+            const done = [];
+            ids.forEach(id => {
+                const slot = state.slots[id];
+                if (!slot || !slot.filled) return;
+                slot.rectOk = true;
+                saveDraftSlot(state.type, id, slot);
+                done.push(getSlotSpec(id).filename);
+            });
             renderSlotsGrid();
             if (state.currentStep === 4) runFullValidation();
-            showToast(`${getSlotSpec(id).filename} 已標記為方形設計`);
+            if (done.length) showToast(`${done.join('、')} 已標記為方形設計`);
+        }
+
+        // ==================== v7：步驟三調整順序、重新編號 ====================
+        let slotDragId = null;
+        // v7：拖曳排序時，游標靠近畫面上緣／下緣就自動捲動（越靠邊越快）
+        const dragScroll = { y: null, raf: 0 };
+        function dragScrollTarget() {
+            let el = document.getElementById('slots-grid');
+            while (el && el !== document.body) {
+                const st = getComputedStyle(el);
+                if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+                el = el.parentElement;
+            }
+            return document.scrollingElement || document.documentElement;
+        }
+        function dragScrollTick() {
+            dragScroll.raf = 0;
+            if (!slotDragId || dragScroll.y === null) return;
+            const target = dragScrollTarget();
+            const isPage = target === (document.scrollingElement || document.documentElement);
+            const top = isPage ? 0 : target.getBoundingClientRect().top;
+            const bottom = isPage ? window.innerHeight : target.getBoundingClientRect().bottom;
+            const zone = Math.min(140, (bottom - top) * 0.2);
+            let v = 0;
+            if (dragScroll.y < top + zone) v = -Math.pow((top + zone - dragScroll.y) / zone, 1.5) * 28;
+            else if (dragScroll.y > bottom - zone) v = Math.pow((dragScroll.y - (bottom - zone)) / zone, 1.5) * 28;
+            if (v) {
+                target.scrollTop += Math.max(-40, Math.min(40, v));
+                dragScroll.raf = requestAnimationFrame(dragScrollTick);
+            }
+        }
+        document.addEventListener('dragover', e => {
+            if (!slotDragId) return;
+            dragScroll.y = e.clientY;
+            if (!dragScroll.raf) dragScroll.raf = requestAnimationFrame(dragScrollTick);
+        });
+        // 拖曳中也可以用滑鼠滾輪捲動
+        document.addEventListener('wheel', e => {
+            if (!slotDragId) return;
+            dragScrollTarget().scrollTop += e.deltaY;
+        }, { passive: true });
+        function stopDragScroll() {
+            dragScroll.y = null;
+            if (dragScroll.raf) cancelAnimationFrame(dragScroll.raf);
+            dragScroll.raf = 0;
+        }
+        document.addEventListener('dragend', stopDragScroll);
+        document.addEventListener('drop', stopDragScroll);
+        async function moveSticker(fromId, toId) {
+            const ids = stickerIds();
+            const from = ids.indexOf(fromId), to = ids.indexOf(toId);
+            if (from < 0 || to < 0 || from === to) return;
+            if (!confirmDiscardEditor()) return;
+            setEditorDirty(false);
+            const arr = ids.map(id => state.slots[id] || null);
+            const [moved] = arr.splice(from, 1);
+            arr.splice(to, 0, moved);
+            const lo = Math.min(from, to), hi = Math.max(from, to);
+            for (let k = lo; k <= hi; k++) {
+                const id = ids[k];
+                const s = arr[k];
+                if (s) { s.id = id; state.slots[id] = s; } else delete state.slots[id];
+            }
+            // 草稿也跟著重新編號
+            for (let k = lo; k <= hi; k++) {
+                const id = ids[k];
+                const s = state.slots[id];
+                try {
+                    if (s && s.filled) await saveDraftSlot(state.type, id, s);
+                    else if (draft.db) await idbReq(draftStore('slots', 'readwrite').delete(`${state.type}:${id}`));
+                } catch (e) { console.error(e); }
+            }
+            state.editor.sourceImages = [];
+            loadSlotIntoEditor(state.activeSlotId);
+            renderSlotsGrid();
+            updateChatSimulator();
+            showToast(`已把 ${fromId} 移到 ${toId}，中間的貼圖依序重新編號`);
+        }
+        function moveStickerBy(id, delta) {
+            const ids = stickerIds();
+            const i = ids.indexOf(id) + delta;
+            if (i < 0 || i >= ids.length) return;
+            moveSticker(id, ids[i]);
+        }
+        // 把有圖的貼圖往前擠，空位都移到最後
+        async function compactStickers() {
+            const ids = stickerIds();
+            const filled = ids.map(id => state.slots[id]).filter(s => s && s.filled && !s.isDemo);
+            if (filled.length === ids.filter(id => !slotIsEmpty(id)).length && ids.slice(0, filled.length).every(id => !slotIsEmpty(id))) {
+                showToast('貼圖已經是連續編號，中間沒有空位', 'info'); return;
+            }
+            if (!confirmDiscardEditor()) return;
+            setEditorDirty(false);
+            ids.forEach(id => delete state.slots[id]);
+            filled.forEach((s, k) => { s.id = ids[k]; state.slots[ids[k]] = s; });
+            for (const id of ids) {
+                const s = state.slots[id];
+                try {
+                    if (s) await saveDraftSlot(state.type, id, s);
+                    else if (draft.db) await idbReq(draftStore('slots', 'readwrite').delete(`${state.type}:${id}`));
+                } catch (e) { console.error(e); }
+            }
+            state.editor.sourceImages = [];
+            loadSlotIntoEditor(state.activeSlotId);
+            renderSlotsGrid();
+            updateChatSimulator();
+            showToast(`已把 ${filled.length} 張貼圖重新編號成 ${ids[0]}～${ids[filled.length - 1] || ids[0]}`);
         }
 
         // ==================== v6：清單進度與篩選 ====================
@@ -1471,7 +1785,10 @@
             renderCountOptions();
             initSlotsStructure();
             setupCanvasDragging();
+            setupV7Canvas();
             setupEditorDirtyTracking();
+            document.getElementById('autosave-check').checked = autoSave.on;
+            setupNumberBoxes();
             setupV6Enhancements();
             // 預設為第 01 張產生一個可愛的示範貼圖，讓使用者一打開就能體驗
             generateDemoGraphicToEditor('01', 'HI! 你好');
@@ -1935,18 +2252,149 @@
 
         // v5: 明確標示編輯狀態，避免切換槽位時默默遺失操作。
         let editorDirty = false;
+        // ==================== v7：常駐步驟列 ====================
+        (function () {
+            const bar = document.getElementById('step-bar');
+            let compact = false;
+            // 兩個門檻之間留緩衝：縮小會讓頁面變矮、捲動位置往回跳，
+            // 若只用一個門檻就會在界線附近一直縮放（跳動）
+            const onScroll = () => {
+                const y = window.scrollY;
+                const want = compact ? y > 4 : y > 90;
+                if (want !== compact) { compact = want; bar.classList.toggle('is-compact', want); }
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        })();
+
+        // ==================== v7：滑桿旁加數字輸入框 ====================
+        const NUM_BOXES = [
+            { id: 'bg-tol', unit: '', label: 'bg-tol-label' },
+            { id: 'sticker-scale-range', unit: '%', label: 'scale-val-label' },
+            { id: 'outline-range', unit: 'px', label: 'outline-val-label' },
+            { id: 'bgfill-radius', unit: 'px', label: 'bgfill-radius-label' },
+            { id: 'brush-size', unit: 'px', label: 'brush-size-label' }
+        ];
+        function setupNumberBoxes() {
+            NUM_BOXES.forEach(cfg => {
+                const range = document.getElementById(cfg.id);
+                if (!range || range._numBox) return;
+                const wrap = document.createElement('div');
+                wrap.className = 'flex items-center gap-2';
+                range.parentNode.insertBefore(wrap, range);
+                range.classList.remove('mt-2');
+                range.classList.add('flex-1', 'min-w-0');
+                wrap.appendChild(range);
+                const box = document.createElement('input');
+                box.type = 'number';
+                box.className = 'num-box';
+                box.min = range.min; box.max = range.max; box.step = range.step || 1;
+                box.value = range.value;
+                box.setAttribute('aria-label', (range.getAttribute('aria-label') || cfg.id) + ' 數值');
+                wrap.appendChild(box);
+                if (cfg.unit) {
+                    const u = document.createElement('span');
+                    u.className = 'text-[11px] font-bold text-slate-500 w-4';
+                    u.textContent = cfg.unit;
+                    wrap.appendChild(u);
+                }
+                const lab = document.getElementById(cfg.label);
+                if (lab) lab.classList.add('hidden'); // 數字框已顯示數值，原本的文字標籤藏起來
+                const apply = () => {
+                    let v = parseFloat(box.value);
+                    if (isNaN(v)) { box.value = range.value; return; }
+                    v = Math.min(parseFloat(range.max), Math.max(parseFloat(range.min), v));
+                    box.value = v;
+                    if (String(v) === range.value) return;
+                    range.value = v;
+                    range.dispatchEvent(new Event('input', { bubbles: true }));
+                    range.dispatchEvent(new Event('change', { bubbles: true }));
+                };
+                box.addEventListener('change', apply);
+                box.addEventListener('keydown', e => { if (e.key === 'Enter') { apply(); box.select(); } });
+                range.addEventListener('input', () => { box.value = range.value; });
+                range._numBox = box;
+            });
+        }
+        // 程式改了滑桿（滾輪縮放、切換貼圖、快捷鍵）時，數字框跟著更新
+        setInterval(() => {
+            if (state.currentStep !== 2) return;
+            NUM_BOXES.forEach(cfg => {
+                const r = document.getElementById(cfg.id);
+                if (r && r._numBox && document.activeElement !== r._numBox && r._numBox.value !== r.value) r._numBox.value = r.value;
+            });
+        }, 200);
+
+        // ==================== v7：自動儲存 ====================
+        const autoSave = { on: true, timer: 0, overWarned: new Set(), pointerDown: false };
+        try { const v = localStorage.getItem('lineSticker.autoSave'); if (v !== null) autoSave.on = v === '1'; } catch (e) { /* 略過 */ }
+        window.addEventListener('pointerdown', () => { autoSave.pointerDown = true; }, true);
+        window.addEventListener('pointerup', () => { autoSave.pointerDown = false; }, true);
+        function setAutoSave(on) {
+            autoSave.on = !!on;
+            try { localStorage.setItem('lineSticker.autoSave', on ? '1' : '0'); } catch (e) { /* 略過 */ }
+            const cb = document.getElementById('autosave-check');
+            if (cb) cb.checked = autoSave.on;
+            if (autoSave.on && editorDirty) scheduleAutoSave();
+            else clearTimeout(autoSave.timer);
+            setEditorDirty(editorDirty);
+        }
+        // 動態貼圖影格數或秒數還不合規時先不自動存，避免一直跳警告或被自動改成彈跳影格
+        function autoSaveBlockedReason() {
+            const ed = state.editor;
+            if (!ed.sourceImages.length) return '還沒有圖片';
+            const spec = getSlotSpec(state.activeSlotId);
+            if (spec.isAnimated) {
+                const n = ed.sourceImages.length;
+                if (n < 5 || n > 20) return `動態貼圖需要 5～20 格（目前 ${n} 格）`;
+                if (!isTimingExact(ed.apngTargetSec, ed.apngLoops)) return '秒數與循環次數還不合規';
+                if (ed.apngTargetSec > spec.maxSec || ed.apngLoops > spec.maxLoops) return '秒數或循環次數超過上限';
+            }
+            return '';
+        }
+        function scheduleAutoSave() {
+            clearTimeout(autoSave.timer);
+            if (!autoSave.on || !editorDirty) return;
+            const animated = getSlotSpec(state.activeSlotId).isAnimated;
+            autoSave.timer = setTimeout(runAutoSave, animated ? 2000 : 1000);
+        }
+        function runAutoSave() {
+            if (!autoSave.on || !editorDirty || state.currentStep !== 2) return;
+            // 正在拖曳、刷筆刷或批次處理時，等一下再存
+            if (autoSave.pointerDown || brushIsActive() || (typeof outlineBatchBusy !== 'undefined' && outlineBatchBusy)) { scheduleAutoSave(); return; }
+            const why = autoSaveBlockedReason();
+            const label = document.getElementById('editor-save-status');
+            if (why) {
+                if (label) { label.textContent = `● 未儲存（${why}）`; label.className = 'text-xs font-bold text-amber-700'; }
+                return;
+            }
+            const ok = saveCurrentSlot(false, 'auto');
+            if (ok && label) { label.textContent = '✓ 已自動儲存'; label.className = 'text-xs font-bold text-emerald-700'; }
+        }
+        // 離開這張之前先存好；存不了才問要不要捨棄
+        function flushAutoSave() {
+            clearTimeout(autoSave.timer);
+            if (!autoSave.on || !editorDirty) return !editorDirty;
+            if (autoSaveBlockedReason()) return false;
+            return saveCurrentSlot(false, 'auto');
+        }
+
         function setEditorDirty(dirty) {
             editorDirty = !!dirty;
+            if (editorDirty) scheduleAutoSave(); else clearTimeout(autoSave.timer);
             const label = document.getElementById('editor-save-status');
+            scheduleSlotStrip();
             if (label) {
-                label.textContent = editorDirty ? '● 尚未儲存變更' : '✓ 已同步到槽位';
+                label.textContent = editorDirty ? (autoSave.on ? '● 等待自動儲存…' : '● 尚未儲存變更') : '✓ 已同步到槽位';
                 label.className = editorDirty ? 'text-xs font-bold text-amber-700' : 'text-xs font-bold text-emerald-700';
             }
         }
         function confirmDiscardEditor() {
+            if (editorDirty && autoSave.on && flushAutoSave()) return true;
             return !editorDirty || window.confirm('目前貼圖有未儲存的變更。確定捨棄變更並離開嗎？');
         }
         window.addEventListener('beforeunload', e => {
+            if (editorDirty && autoSave.on) flushAutoSave();
             if (!editorDirty) return;
             e.preventDefault();
             e.returnValue = '';
@@ -1972,10 +2420,10 @@
                 });
             }
             panel.addEventListener('input', e => {
-                if (['sticker-scale-range','overlay-text-input','overlay-text-color','canvas-w-input','canvas-h-input'].includes(e.target.id)) setEditorDirty(true);
+                if (['sticker-scale-range','outline-range','outline-color','bgfill-color','bgfill-radius','overlay-text-input','overlay-text-color','canvas-w-input','canvas-h-input'].includes(e.target.id)) setEditorDirty(true);
             });
             panel.addEventListener('change', e => {
-                if (['auto-margin-check','canvas-w-input','canvas-h-input','apng-target-sec','apng-loops'].includes(e.target.id)) setEditorDirty(true);
+                if (['auto-margin-check','bgfill-mode','canvas-w-input','canvas-h-input','apng-target-sec','apng-loops'].includes(e.target.id)) setEditorDirty(true);
             });
         }
 
@@ -1997,11 +2445,11 @@
                 if (i === stepNum) {
                     btn.className = 'step-tab flex items-center p-2 sm:p-3 rounded-xl border-2 border-line bg-line/5 text-left transition';
                     circle.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-line text-white font-bold flex items-center justify-center mr-2 sm:mr-3 shrink-0 text-sm';
-                    label.className = 'text-[11px] text-line-dark font-bold uppercase tracking-wider';
+                    label.className = 'step-sub hidden sm:block text-[11px] text-line-dark font-bold uppercase tracking-wider';
                 } else {
                     btn.className = 'step-tab flex items-center p-2 sm:p-3 rounded-xl border-2 border-transparent hover:bg-slate-50 text-left transition';
                     circle.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-200 text-slate-600 font-bold flex items-center justify-center mr-2 sm:mr-3 shrink-0 text-sm';
-                    label.className = 'text-[11px] text-slate-400 font-bold uppercase tracking-wider';
+                    label.className = 'step-sub hidden sm:block text-[11px] text-slate-400 font-bold uppercase tracking-wider';
                 }
             }
 
@@ -2046,6 +2494,7 @@
         function loadSlotIntoEditor(slotId) {
             const spec = getSlotSpec(slotId);
             const slotData = state.slots[slotId];
+            scheduleSlotStrip();
 
             document.getElementById('slot-spec-badge').textContent =
                 `規格：${spec.fixedSize ? '固定' : '最大'} W${spec.maxW} × H${spec.maxH} px (${spec.isAnimated ? 'APNG 動態' : 'PNG 靜態'})`;
@@ -2084,6 +2533,15 @@
             document.getElementById('scale-val-label').textContent = `${state.editor.scale}%`;
             document.getElementById('overlay-text-input').value = state.editor.overlayText;
             document.getElementById('overlay-text-color').value = state.editor.overlayColor;
+            state.editor.outline = savedEditor.outline || 0;
+            state.editor.outlineColor = savedEditor.outlineColor || '#ffffff';
+            document.getElementById('outline-range').value = state.editor.outline;
+            document.getElementById('outline-color').value = state.editor.outlineColor;
+            document.getElementById('outline-val-label').textContent = `${state.editor.outline} px`;
+            state.editor.bgFill = savedEditor.bgFill || 'none';
+            state.editor.bgFillColor = savedEditor.bgFillColor || '#fff3c4';
+            state.editor.bgRadius = savedEditor.bgRadius || 40;
+            writeBgFillInputs();
 
             // 切換動態控制器顯示
             const animPanel = document.getElementById('animated-controls-panel');
@@ -2100,6 +2558,11 @@
 
             state.editor.bgOriginals = null;
             state.editor.bgApplied = null;
+            if (slotData && slotData.bgOriginals && slotData.sourceImages && slotData.bgOriginals.length === slotData.sourceImages.length) {
+                state.editor.bgOriginals = slotData.bgOriginals.slice();
+            }
+            state.editor.sliceCtx = (slotData && slotData.sliceCtx && slotData.sourceImages && slotData.sourceImages.length === 1)
+                ? Object.assign({}, slotData.sliceCtx) : null;
             setColorChoice(savedEditor.colorChoice === undefined ? 'auto' : savedEditor.colorChoice);
             const compressPanel = document.getElementById('compress-panel');
             compressPanel.classList.add('hidden');
@@ -2186,7 +2649,40 @@
             state.editor.overlayText = document.getElementById('overlay-text-input').value;
             state.editor.overlayColor = document.getElementById('overlay-text-color').value;
             document.getElementById('scale-val-label').textContent = `${state.editor.scale}%`;
+            state.editor.outline = parseInt(document.getElementById('outline-range').value, 10) || 0;
+            state.editor.outlineColor = document.getElementById('outline-color').value || '#ffffff';
+            document.getElementById('outline-val-label').textContent = `${state.editor.outline} px`;
+            readBgFillInputs();
             renderEditorCanvas();
+        }
+        function readBgFillInputs() {
+            const ed = state.editor;
+            ed.bgFill = document.getElementById('bgfill-mode').value;
+            ed.bgFillColor = document.getElementById('bgfill-color').value || '#fff3c4';
+            ed.bgRadius = parseInt(document.getElementById('bgfill-radius').value, 10) || 40;
+            document.getElementById('bgfill-radius-label').textContent = `${ed.bgRadius} px`;
+            document.getElementById('bgfill-radius-row').classList.toggle('hidden', ed.bgFill !== 'round');
+            updateSwatchState();
+        }
+        function updateSwatchState() {
+            const ed = state.editor;
+            const fc = document.getElementById('bgfill-color');
+            const none = !ed.bgFill || ed.bgFill === 'none';
+            fc.classList.toggle('swatch-none', none);
+            fc.title = none ? '目前不加底色（點選顏色會自動改成圓角色塊）' : '底色';
+            const oc = document.getElementById('outline-color');
+            const noOl = !(ed.outline > 0);
+            oc.classList.toggle('swatch-none', noOl);
+            oc.title = noOl ? '白邊為 0（調整粗細後才會套用顏色）' : '白邊顏色';
+        }
+        function writeBgFillInputs() {
+            const ed = state.editor;
+            document.getElementById('bgfill-mode').value = ed.bgFill || 'none';
+            document.getElementById('bgfill-color').value = ed.bgFillColor || '#fff3c4';
+            document.getElementById('bgfill-radius').value = ed.bgRadius || 40;
+            document.getElementById('bgfill-radius-label').textContent = `${ed.bgRadius || 40} px`;
+            document.getElementById('bgfill-radius-row').classList.toggle('hidden', ed.bgFill !== 'round');
+            updateSwatchState();
         }
 
         function resetTransform() {
@@ -2219,22 +2715,34 @@
         function setupCanvasDragging() {
             const canvas = document.getElementById('editor-canvas');
             canvas.addEventListener('mousedown', e => {
+                if (state.editor.tool && state.editor.tool !== 'move') {
+                    e.preventDefault();
+                    const p = canvasPoint(e.clientX, e.clientY);
+                    brushStart(p.x, p.y);
+                    return;
+                }
                 isDragging = true;
                 dragStartX = e.clientX - state.editor.offsetX;
                 dragStartY = e.clientY - state.editor.offsetY;
             });
             window.addEventListener('mousemove', e => {
+                if (brushIsActive()) {
+                    const p = canvasPoint(e.clientX, e.clientY);
+                    state.editor.brushHover = p;
+                    brushMove(p.x, p.y);
+                    return;
+                }
                 if (!isDragging) return;
                 state.editor.offsetX = e.clientX - dragStartX;
                 state.editor.offsetY = e.clientY - dragStartY;
                 setEditorDirty(true);
                 renderEditorCanvas();
             });
-            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mouseup', () => { isDragging = false; brushEnd(); });
 
             // 支援觸控拖曳
             canvas.addEventListener('touchstart', e => {
-                if (e.touches.length === 1) {
+                if (e.touches.length === 1 && (!state.editor.tool || state.editor.tool === 'move')) {
                     isDragging = true;
                     dragStartX = e.touches[0].clientX - state.editor.offsetX;
                     dragStartY = e.touches[0].clientY - state.editor.offsetY;
@@ -2264,6 +2772,28 @@
                 ctx.fillRect(0, 0, w, h);
             }
 
+            // v7：背景底色色塊（畫在安全邊距內，四周保持透明）
+            if (state.editor.bgFill && state.editor.bgFill !== 'none' && !getSlotSpec(state.activeSlotId).requireOpaque) {
+                const inset = 10;
+                const bw = w - inset * 2, bh = h - inset * 2;
+                const rad = state.editor.bgFill === 'round' ? Math.min(state.editor.bgRadius || 40, bw / 2, bh / 2) : 0;
+                ctx.save();
+                ctx.fillStyle = state.editor.bgFillColor || '#fff3c4';
+                ctx.beginPath();
+                if (rad > 0) {
+                    ctx.moveTo(inset + rad, inset);
+                    ctx.arcTo(inset + bw, inset, inset + bw, inset + bh, rad);
+                    ctx.arcTo(inset + bw, inset + bh, inset, inset + bh, rad);
+                    ctx.arcTo(inset, inset + bh, inset, inset, rad);
+                    ctx.arcTo(inset, inset, inset + bw, inset, rad);
+                    ctx.closePath();
+                } else {
+                    ctx.rect(inset, inset, bw, bh);
+                }
+                ctx.fill();
+                ctx.restore();
+            }
+
             const imgs = state.editor.sourceImages;
             if (imgs && imgs.length > 0) {
                 const idx = specificFrameIndex !== null
@@ -2272,7 +2802,7 @@
                 const img = imgs[idx];
 
                 if (img) {
-                    const margin = state.editor.autoMargin ? 10 : 0;
+                    const margin = state.editor.autoMargin ? 10 + (state.editor.outline || 0) : 0;
                     const availW = Math.max(10, w - margin * 2);
                     const availH = Math.max(10, h - margin * 2);
 
@@ -2284,6 +2814,25 @@
                     const drawX = (w - drawW) / 2 + state.editor.offsetX;
                     const drawY = (h - drawH) / 2 + state.editor.offsetY;
 
+                    const ol = state.editor.outline || 0;
+                    if (ol > 0) {
+                        // 白邊：先做一張單色剪影，往四周各方向偏移一圈疊出外框，再把原圖蓋回去
+                        const sil = document.createElement('canvas');
+                        sil.width = w; sil.height = h;
+                        const sctx = sil.getContext('2d');
+                        sctx.drawImage(img, drawX, drawY, drawW, drawH);
+                        sctx.globalCompositeOperation = 'source-in';
+                        sctx.fillStyle = state.editor.outlineColor || '#ffffff';
+                        sctx.fillRect(0, 0, w, h);
+                        for (let rr = ol; rr > 0; rr -= Math.max(1, ol / 2)) {
+                            const steps = Math.max(16, Math.ceil(rr * 8));
+                            for (let k = 0; k < steps; k++) {
+                                const a = k / steps * Math.PI * 2;
+                                ctx.drawImage(sil, Math.cos(a) * rr, Math.sin(a) * rr);
+                            }
+                        }
+                        ctx.drawImage(sil, 0, 0);
+                    }
                     ctx.drawImage(img, drawX, drawY, drawW, drawH);
                 }
             }
@@ -2324,6 +2873,20 @@
                 ctx.lineWidth = 1.5;
                 ctx.setLineDash([5, 4]);
                 ctx.strokeRect(10, 10, w - 20, h - 20);
+                ctx.restore();
+            }
+            // v7：筆刷游標（只在預覽顯示）
+            if (!exportClean && state.editor.tool !== 'move' && state.editor.brushHover) {
+                const hv = state.editor.brushHover;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(hv.x, hv.y, state.editor.brushSize / 2, 0, Math.PI * 2);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+                ctx.stroke();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = state.editor.tool === 'erase' ? '#e11d48' : '#059669';
+                ctx.stroke();
                 ctx.restore();
             }
         }
@@ -2379,6 +2942,8 @@
                                 state.editor.sourceImages = [loadedImages[0]];
                             }
                             state.editor.isDemoSource = false;
+                            state.editor.bgOriginals = null; // 換了新圖，舊的去背原圖作廢
+                            state.editor.sliceCtx = null;
                             setEditorDirty(true);
                             state.editor.currentFrameIdx = 0;
                             renderEditorCanvas();
@@ -2401,6 +2966,32 @@
         // ==================== 去背（v4 改良）====================
         // mode 'edge'：從四邊往內，只去除與背景色相連的區域（不會挖掉角色內部同色的部分，例如眼白）
         // mode 'key' ：全圖去除指定色（綠幕用，連角色手臂圍出的封閉區塊也會去掉）
+        // v7：背景色不再只看左上角——取邊框上（或透明區旁邊）最常見的不透明顏色；
+        // 透明的地方也當成背景，讓去背可以穿過透明區把殘留的白底一起去掉
+        function guessBgColor(d, w, h) {
+            const counts = new Map();
+            const add = i => {
+                if (d[i + 3] < 200) return;
+                const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+                const e = counts.get(k);
+                if (e) { e.n++; e.r += d[i]; e.g += d[i + 1]; e.b += d[i + 2]; }
+                else counts.set(k, { n: 1, r: d[i], g: d[i + 1], b: d[i + 2] });
+            };
+            for (let x = 0; x < w; x++) { add(x * 4); add(((h - 1) * w + x) * 4); }
+            for (let y = 0; y < h; y++) { add(y * w * 4); add((y * w + w - 1) * 4); }
+            if (counts.size === 0) {
+                // 邊框全透明：看「緊貼透明區」的那一圈像素
+                for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+                    const i = (y * w + x) * 4;
+                    if (d[i + 3] < 200) continue;
+                    if (d[i - 1] < 16 || d[i + 7] < 16 || d[i - w * 4 + 3] < 16 || d[i + w * 4 + 3] < 16) add(i);
+                }
+            }
+            let best = null;
+            counts.forEach(e => { if (!best || e.n > best.n) best = e; });
+            return best ? [best.r / best.n, best.g / best.n, best.b / best.n] : null;
+        }
+
         function removeBgCanvas(src, mode, tol) {
             const w = src.width, h = src.height;
             const c = document.createElement('canvas');
@@ -2410,35 +3001,57 @@
             ctx.drawImage(src, 0, 0, w, h);
             const imgData = ctx.getImageData(0, 0, w, h);
             const d = imgData.data;
-            if (d[3] === 0) return c; // 左上角本來就是透明的，視為已去背
-
-            const r0 = d[0], g0 = d[1], b0 = d[2];
+            c._removed = 0;
             const t2 = tol * tol;
-            const match = p => {
-                const i = p * 4;
-                const dr = d[i] - r0, dg = d[i + 1] - g0, db = d[i + 2] - b0;
-                return dr * dr + dg * dg + db * db <= t2;
-            };
-
-            if (mode === 'key') {
-                for (let p = 0; p < w * h; p++) if (match(p)) d[p * 4 + 3] = 0;
-            } else {
-                const seen = new Uint8Array(w * h);
-                const stack = new Int32Array(w * h);
-                let sp = 0;
-                const push = p => { if (!seen[p] && match(p)) { seen[p] = 1; stack[sp++] = p; } };
-                for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
-                for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
-                while (sp > 0) {
-                    const p = stack[--sp];
-                    d[p * 4 + 3] = 0;
-                    const x = p % w;
-                    if (x > 0) push(p - 1);
-                    if (x < w - 1) push(p + 1);
-                    if (p >= w) push(p - w);
-                    if (p < w * (h - 1)) push(p + w);
+            const isClear = p => d[p * 4 + 3] < 16;
+            const frameMax = Math.max(4, Math.round(Math.min(w, h) * 0.08));
+            let total = 0;
+            // 最多做 3 層：外面若只是一圈細邊框（例如截圖留下的黑框），去掉後再往內去真正的背景
+            for (let pass = 0; pass < 4; pass++) {
+                const bg = guessBgColor(d, w, h);
+                if (!bg) break;
+                const [r0, g0, b0] = bg;
+                const match = p => {
+                    const i = p * 4;
+                    const dr = d[i] - r0, dg = d[i + 1] - g0, db = d[i + 2] - b0;
+                    return dr * dr + dg * dg + db * db <= t2;
+                };
+                let removed = 0, maxDepth = 0;
+                const note = p => {
+                    removed++;
+                    const x = p % w, y = (p / w) | 0;
+                    const dep = Math.min(x, y, w - 1 - x, h - 1 - y);
+                    if (dep > maxDepth) maxDepth = dep;
+                };
+                if (mode === 'key') {
+                    for (let p = 0; p < w * h; p++) if (!isClear(p) && match(p)) { d[p * 4 + 3] = 0; note(p); }
+                } else {
+                    const seen = new Uint8Array(w * h);
+                    const stack = new Int32Array(w * h);
+                    let sp = 0;
+                    const push = p => { if (!seen[p] && (isClear(p) || match(p))) { seen[p] = 1; stack[sp++] = p; } };
+                    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+                    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+                    while (sp > 0) {
+                        const p = stack[--sp];
+                        if (d[p * 4 + 3] >= 16) note(p);
+                        d[p * 4 + 3] = 0;
+                        const x = p % w;
+                        if (x > 0) push(p - 1);
+                        if (x < w - 1) push(p + 1);
+                        if (p >= w) push(p - w);
+                        if (p < w * (h - 1)) push(p + w);
+                    }
                 }
+                total += removed;
+                // 這一層是「繞四邊一整圈、又不深」的邊框才繼續往內；否則已經是真正的背景，停下
+                let ring = true;
+                for (let x = 0; x < w && ring; x++) if (!isClear(x) || !isClear((h - 1) * w + x)) ring = false;
+                for (let y = 0; y < h && ring; y++) if (!isClear(y * w) || !isClear(y * w + w - 1)) ring = false;
+                if (!removed || maxDepth > frameMax || !ring) break;
+                c._frame = true;
             }
+            c._removed = total;
             ctx.putImageData(imgData, 0, 0);
             return c;
         }
@@ -2452,11 +3065,20 @@
             const feather = document.getElementById('bg-feather').checked;
             // 已套用過就從原圖重算，調整容許值不會越去越多
             if (!bgIsApplied()) ed.bgOriginals = ed.sourceImages.slice();
-            ed.sourceImages = ed.bgOriginals.map(img => removeBgAdvanced(img, mode, tol, feather));
+            let removed = 0;
+            ed.sourceImages = ed.bgOriginals.map(img => {
+                const r = removeBgCanvas(img, mode, tol);
+                removed += r._removed || 0;
+                return feather ? featherAlpha(r) : r;
+            });
             ed.bgApplied = ed.sourceImages.slice();
             setEditorDirty(true);
             renderEditorCanvas();
             renderFramesStrip();
+            if (!removed) {
+                showToast(`沒有找到可以去掉的背景（容許值 ${tol}）。背景色不均勻時請調高容許值，或改用「綠幕」模式`, 'warn');
+                return;
+            }
             showToast(`已套用去背（${mode === 'key' ? '綠幕' : '從邊緣'}，容許值 ${tol}${feather ? '，邊緣柔化' : ''}）`);
         }
 
@@ -2627,6 +3249,8 @@
                 document.getElementById('apng-target-sec').value = String(sec);
 
                 state.editor.sourceImages = frames;
+                state.editor.bgOriginals = null;
+                state.editor.sliceCtx = null;
                 setEditorDirty(true);
                 state.editor.isDemoSource = false;
                 state.editor.currentFrameIdx = 0;
@@ -2857,9 +3481,11 @@
                 loops: 0,
                 colors: 0,
                 alpha: analyzeAlpha(px, w, h),
+                rectOk: !!(state.slots[id] && state.slots[id].rectOk), // 重新儲存時保留「方形設計」確認
                 sizeBytes: bytes.length
             }, extra || {});
             saveDraftSlot(state.type, id, state.slots[id]); // v6：自動保存草稿
+            scheduleSlotStrip();
             return state.slots[id];
         }
 
@@ -2946,16 +3572,26 @@
                     autoMargin: state.editor.autoMargin,
                     overlayText: state.editor.overlayText,
                     overlayColor: state.editor.overlayColor,
+                    outline: state.editor.outline,
+                    outlineColor: state.editor.outlineColor,
+                    bgFill: state.editor.bgFill,
+                    bgFillColor: state.editor.bgFillColor,
+                    bgRadius: state.editor.bgRadius,
                     colorChoice: state.editor.colorChoice === undefined ? 'auto' : state.editor.colorChoice
                 },
                 isDemo: !!state.editor.isDemoSource,
+                bgOriginals: bgIsApplied() ? state.editor.bgOriginals.slice() : null,
+                sliceCtx: (state.editor.sliceCtx && state.editor.sourceImages.length === 1) ? state.editor.sliceCtx : null,
                 frameCount: spec.isAnimated ? state.editor.sourceImages.length : 1,
                 durationSec: spec.isAnimated ? state.editor.apngTargetSec : 0,
                 loops: spec.isAnimated ? state.editor.apngLoops : 0,
                 colors
             });
 
-            if (slot.sizeBytes >= spec.maxBytes) {
+            if (slot.sizeBytes >= spec.maxBytes && silent === 'auto' && autoSave.overWarned.has(slotId)) {
+                // 自動儲存時同一張超過上限只提醒一次
+            } else if (slot.sizeBytes >= spec.maxBytes) {
+                if (silent === 'auto') autoSave.overWarned.add(slotId);
                 showToast(`${spec.filename} 已儲存，但檔案 ${formatKB(slot.sizeBytes)} 仍超過 ${formatKB(spec.maxBytes)} 上限，請減少影格數或簡化圖案`, 'warn');
             } else if (!silent) {
                 const note = colors > 0 ? `，為壓在 ${Math.round(spec.maxBytes / 1024)}KB 內已自動減為 ${colors} 色` : '';
@@ -3266,7 +3902,27 @@
                 return;
             }
             const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-            visible.forEach(id => {
+            // v7：分組——第一行放 main／tab（封面），貼圖從下一行開始
+            const stickerSet = new Set(stickerIds());
+            const groups = [
+                { key: 'cover', title: '主要圖片與聊天室標籤', ids: visible.filter(id => !stickerSet.has(id) && !/^p\d+$/.test(id)) },
+                { key: 'stickers', title: '貼圖', ids: visible.filter(id => stickerSet.has(id)) },
+                { key: 'other', title: currentType().layer ? currentType().layer.name : '其他', ids: visible.filter(id => !stickerSet.has(id) && /^p\d+$/.test(id)) }
+            ].filter(g => g.ids.length);
+            const renderOrder = [];
+            groups.forEach(g => {
+                const head = document.createElement('div');
+                head.className = 'col-span-full flex flex-wrap items-center justify-between gap-2 pt-1' + (g === groups[0] ? '' : ' mt-2 border-t border-slate-100 pt-4');
+                const showTools = g.key === 'stickers' && !currentType().slots;
+                head.innerHTML = `<h3 class="text-sm font-bold text-slate-800">${g.title}<span class="ml-1.5 text-xs font-normal text-slate-400">${g.ids.length} 個</span></h3>`
+                    + (showTools ? `<div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                        <span class="hidden sm:inline"><i class="fa-solid fa-grip-vertical mr-1"></i>拖曳卡片或按 ‹ › 調整順序</span>
+                        <button onclick="compactStickers()" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 font-bold text-slate-700" title="把有圖的貼圖往前排，空位移到最後"><i class="fa-solid fa-arrow-down-1-9 mr-1"></i>重新連續編號</button></div>` : '');
+                renderOrder.push(head);
+                g.ids.forEach(id => renderOrder.push(id));
+            });
+            renderOrder.forEach(id => {
+                if (typeof id !== 'string') { grid.appendChild(id); return; }
                 const spec = getSlotSpec(id);
                 const slot = state.slots[id];
                 const info = report.bySlot[id];
@@ -3285,12 +3941,24 @@
                 const card = document.createElement('div');
                 card.dataset.slot = id;
                 card.dataset.status = info.status;
-                card.className = `rounded-2xl border ${border} p-3 flex flex-col justify-between transition hover:shadow-md`;
+                const movable = stickerIds().includes(id);
+                if (movable) {
+                    card.draggable = true;
+                    card.addEventListener('dragstart', e => { slotDragId = id; e.dataTransfer.effectAllowed = 'move'; card.style.opacity = '0.4'; });
+                    card.addEventListener('dragend', () => { slotDragId = null; stopDragScroll(); card.style.opacity = ''; grid.querySelectorAll('[data-slot]').forEach(el => el.style.outline = ''); });
+                    card.addEventListener('dragover', e => { if (slotDragId && slotDragId !== id) { e.preventDefault(); card.style.outline = '3px dashed #06c755'; } });
+                    card.addEventListener('dragleave', () => { card.style.outline = ''; });
+                    card.addEventListener('drop', e => { e.preventDefault(); card.style.outline = ''; if (slotDragId && slotDragId !== id) moveSticker(slotDragId, id); });
+                }
+                card.className = `rounded-2xl border ${border} p-2.5 sm:p-3 flex flex-col justify-between transition hover:shadow-md min-w-0`;
                 card.innerHTML = `
                     <div>
-                        <div class="flex items-center justify-between mb-2 gap-1">
-                            <span class="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate" title="${esc(spec.title)}">${esc(spec.filename)}</span>
-                            <span class="text-[10px] font-bold ${badge[0]} whitespace-nowrap"><i class="fa-solid ${badge[1]} mr-0.5"></i>${badge[2]}</span>
+                        <div class="flex items-center justify-between mb-2 gap-1 min-w-0">
+                            <span class="flex items-center gap-1 min-w-0">
+                                ${movable ? `<i class="fa-solid fa-grip-vertical text-slate-300 cursor-grab" title="拖曳可以調整順序"></i>` : ''}
+                                <span class="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate" title="${esc(spec.title)}">${esc(spec.filename)}</span>
+                            </span>
+                            <span class="text-[10px] font-bold ${badge[0]} whitespace-nowrap shrink-0" title="${badge[2]}"><i class="fa-solid ${badge[1]}"></i><span class="hidden sm:inline ml-0.5">${badge[2]}</span></span>
                         </div>
                         <div onclick="previewStickerInChat('${id}')" class="h-28 rounded-xl checkerboard flex items-center justify-center p-2 cursor-pointer relative group overflow-hidden">
                             ${isFilled
@@ -3300,11 +3968,18 @@
                         ${report.rectIds.includes(id) ? `<button onclick="confirmRectDesign('${id}')" class="mt-1.5 w-full px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold">這是方形設計（不是沒去背）</button>` : ''}
                         ${notes.length ? `<p class="mt-1.5 text-[10px] leading-snug ${info.status === 'fail' ? 'text-rose-700' : 'text-amber-700'}" title="${esc(notes.join('\n'))}">${esc(notes[0])}${notes.length > 1 ? `（另 ${notes.length - 1} 項）` : ''}</p>` : ''}
                     </div>
-                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span class="text-slate-500 font-mono">${isFilled ? `${slot.w}×${slot.h}` : `${spec.maxW}×${spec.maxH}`}</span>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="previewStickerInChat('${id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">預覽</button>
-                            <button onclick="editSlot('${id}')" class="px-2 py-1 rounded bg-line/10 hover:bg-line/20 text-line-dark font-bold">編輯</button>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100 space-y-1.5 text-[11px]">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-slate-500 font-mono truncate">${isFilled ? `${slot.w}×${slot.h}` : `${spec.maxW}×${spec.maxH}`}</span>
+                            ${movable ? `<span class="flex shrink-0 rounded-md overflow-hidden border border-slate-200">
+                                <button onclick="moveStickerBy('${id}',-1)" class="w-7 h-6 bg-white hover:bg-slate-100 text-slate-600" title="往前移一號" aria-label="往前移一號"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                                <button onclick="moveStickerBy('${id}',1)" class="w-7 h-6 bg-white hover:bg-slate-100 text-slate-600 border-l border-slate-200" title="往後移一號" aria-label="往後移一號"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+                            </span>` : ''}
+                        </div>
+                        <div class="grid ${isFilled ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-2'} gap-1">
+                            <button onclick="previewStickerInChat('${id}')" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold whitespace-nowrap">預覽</button>
+                            <button onclick="editSlot('${id}')" class="py-1.5 rounded-lg bg-line/10 hover:bg-line/20 text-line-dark font-bold whitespace-nowrap">編輯</button>
+                            ${isFilled ? `<button onclick="deleteSlot('${id}')" class="w-8 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="刪除這張" aria-label="刪除這張"><i class="fa-solid fa-trash-can"></i></button>` : ''}
                         </div>
                     </div>`;
                 grid.appendChild(card);
@@ -3372,6 +4047,9 @@
 
         // 批次匯入多張圖片
         function openBatchUploadModal() {
+            const hasMain = !slotIsEmpty('main') || !slotIsEmpty('tab');
+            document.getElementById('batch-make-main').checked = true;
+            document.getElementById('batch-main-note').textContent = hasMain ? '（目前已有 main／tab，勾選會覆蓋）' : '';
             const modal = document.getElementById('batch-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3396,17 +4074,44 @@
                 showToast('主題的每張圖檔名與尺寸都不同，無法批次匯入。請到步驟 2 逐張製作（可用「同步」按鈕產生對應尺寸）', 'warn');
                 return;
             }
-            const batchIds = stickerIds();
-            const limit = Math.min(files.length, batchIds.length);
+            const fillEmpty = document.getElementById('batch-fill-empty').checked;
+            const wantMain = document.getElementById('batch-make-main').checked;
+            const doBg = document.getElementById('batch-removebg').checked;
+            const bgPrm = currentBgParams();
+            // 檔名就是槽位名稱的（main.png、tab.png、05.png…）直接放進同名槽位
+            const allIds = Array.from(document.getElementById('active-slot-select').options).map(o => o.value);
+            const named = {};
+            const rest = [];
+            files.forEach(f => {
+                const base = f.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
+                const hit = allIds.find(id => id.toLowerCase() === base);
+                if (hit && !named[hit]) named[hit] = f; else rest.push(f);
+            });
+            const namedIds = Object.keys(named);
+            const pool = (fillEmpty ? emptyStickerIds() : stickerIds()).filter(id => !named[id]);
+            const restLimit = Math.min(rest.length, pool.length);
+            if (!namedIds.length && !restLimit) {
+                event.target.value = '';
+                showToast('所有槽位都已經做好了，沒有空位可以補。要覆蓋請取消勾選「只補進空的槽位」', 'warn');
+                return;
+            }
+            const batchIds = namedIds.concat(pool.slice(0, restLimit));
+            const batchFiles = namedIds.map(id => named[id]).concat(rest.slice(0, restLimit));
+            const limit = batchIds.length;
             const images = new Array(limit);
+            const bgOrig = new Array(limit);
             let loaded = 0;
 
             const finish = () => {
                 let ok = 0;
                 let firstError = null;
+                let mainSrc = null, tabSrc = null, firstSticker = null;
                 images.forEach((img, idx) => {
                     if (!img) return;
                     const slotId = batchIds[idx];
+                    if (slotId === 'main') { mainSrc = img; return; }
+                    if (slotId === 'tab') { tabSrc = img; return; }
+                    if (!firstSticker && stickerIds().includes(slotId)) firstSticker = img;
                     const spec = getSlotSpec(slotId);
                     try {
                         if (spec.isAnimated) {
@@ -3422,7 +4127,7 @@
                             });
                         } else {
                             const c = fitToCanvas(img, spec.maxW, spec.maxH, spec.marginRequired ? 10 : 0);
-                            commitSlot(slotId, c, canvasToPngBytes(c), { sourceImages: [img] });
+                            commitSlot(slotId, c, canvasToPngBytes(c), { sourceImages: [img], bgOriginals: bgOrig[idx] ? [bgOrig[idx]] : null });
                         }
                         ok++;
                     } catch (err) {
@@ -3430,14 +4135,22 @@
                     }
                 });
 
-                // 用第一張順便產生 main 與 tab（不會動到編輯器目前的內容）
-                if (images[0]) {
+                // main／tab：有同名檔就用它，沒有就（勾選時）用第一張貼圖產生
+                const mainFrom = mainSrc || (wantMain ? (firstSticker || tabSrc) : null);
+                if (mainFrom || tabSrc) {
                     try {
-                        buildMainAndTab([images[0]], false, 2, 2);
+                        if (mainFrom) { buildMainAndTab([mainFrom], false, 2, 2); ok += mainSrc ? 1 : 0; }
+                        if (tabSrc) {
+                            const tspec = getSlotSpec('tab');
+                            const c = fitToCanvas(tabSrc, tspec.maxW, tspec.maxH, tspec.marginRequired ? 10 : 0);
+                            commitSlot('tab', c, canvasToPngBytes(c), { sourceImages: [tabSrc] });
+                            ok++;
+                        }
                     } catch (err) {
                         if (!firstError) firstError = err;
                     }
                 }
+                const madeMain = !!mainFrom;
 
                 closeBatchUploadModal();
                 renderSlotsGrid();
@@ -3447,29 +4160,1007 @@
                 } else if (getSlotSpec(firstSlotId()).isAnimated) {
                     showToast(`已匯入 ${ok} 張並各自套用 8 格彈跳輸出為 APNG；要用自己的連續影格請到步驟 2 逐張上傳`, 'info');
                 } else {
-                    showToast(`成功批次匯入並校正 ${ok} 張貼圖圖片！`);
+                    showToast(`成功匯入 ${ok} 張：${batchIds.join('、')}${madeMain && !mainSrc ? '，並用第一張產生 main／tab' : ''}`);
                 }
                 if (currentType().layer) {
                     showToast(`貼圖圖片已匯入。別忘了到步驟 2 製作 ${state.count} 張${currentType().layer.name}與 1 張${currentType().layer.mainName}`, 'info');
                 }
                 if (files.length > limit) {
-                    showToast(`你選了 ${files.length} 張，但本組只有 ${batchIds.length} 張，其餘未匯入`, 'warn');
+                    showToast(`你選了 ${files.length} 張，但只有 ${limit} 個${fillEmpty ? '空' : ''}槽位可放，其餘未匯入`, 'warn');
                 }
             };
 
-            files.slice(0, limit).forEach((file, idx) => {
+            batchFiles.forEach((file, idx) => {
                 const reader = new FileReader();
                 const done = () => { loaded++; if (loaded === limit) finish(); };
                 reader.onerror = done;
                 reader.onload = e => {
                     const img = new Image();
-                    img.onload = () => { images[idx] = img; done(); };
+                    img.onload = () => {
+                        if (doBg) {
+                            const c = document.createElement('canvas');
+                            c.width = img.width; c.height = img.height;
+                            c.getContext('2d').drawImage(img, 0, 0);
+                            bgOrig[idx] = c;
+                            images[idx] = removeBgAdvanced(c, bgPrm.mode, bgPrm.tol, bgPrm.feather);
+                        } else images[idx] = img;
+                        done();
+                    };
                     img.onerror = done;
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
             event.target.value = '';
+        }
+
+        // ==================== v7：筆刷（擦除／還原）、滾輪縮放、裁掉透明邊 ====================
+        const brushState = { active: false, canvas: null, last: null, undo: [] };
+
+        function editorImageGeom(idx) {
+            const ed = state.editor;
+            const imgs = ed.sourceImages;
+            if (!imgs || !imgs.length) return null;
+            const i = idx === undefined ? (ed.currentFrameIdx % imgs.length) : idx;
+            const img = imgs[i];
+            if (!img) return null;
+            const canvas = document.getElementById('editor-canvas');
+            const margin = ed.autoMargin ? 10 + (ed.outline || 0) : 0;
+            const availW = Math.max(10, canvas.width - margin * 2);
+            const availH = Math.max(10, canvas.height - margin * 2);
+            const s = Math.min(availW / img.width, availH / img.height) * (ed.scale / 100);
+            return { idx: i, img, s, drawX: (canvas.width - img.width * s) / 2 + ed.offsetX, drawY: (canvas.height - img.height * s) / 2 + ed.offsetY };
+        }
+
+        function canvasPoint(clientX, clientY) {
+            const canvas = document.getElementById('editor-canvas');
+            const r = canvas.getBoundingClientRect();
+            return { x: (clientX - r.left) * canvas.width / r.width, y: (clientY - r.top) * canvas.height / r.height };
+        }
+
+        function setEditorTool(tool) {
+            const ed = state.editor;
+            ed.tool = tool;
+            ed.brushHover = null;
+            ['move', 'erase', 'restore'].forEach(t => {
+                const b = document.getElementById('tool-btn-' + t);
+                if (b) b.className = t === tool
+                    ? 'px-2.5 py-1 rounded-md text-xs font-bold bg-white shadow-sm text-slate-800'
+                    : 'px-2.5 py-1 rounded-md text-xs font-bold text-slate-600';
+            });
+            document.getElementById('brush-options').classList.toggle('hidden', tool === 'move');
+            if (tool === 'restore' && state.editor.sliceCtx) showToast('切割圖可以用還原筆刷，把切邊外被切掉的圖案刷回來', 'info');
+            document.getElementById('editor-canvas').style.cursor = tool === 'move' ? 'move' : 'crosshair';
+            if (tool !== 'move' && getSlotSpec(state.activeSlotId).isAnimated && ed.isPlaying) toggleAnimationPreview();
+            renderEditorCanvas();
+        }
+
+        function setBrushSize(v) {
+            state.editor.brushSize = parseInt(v, 10) || 24;
+            document.getElementById('brush-size-label').textContent = state.editor.brushSize;
+            renderEditorCanvas();
+        }
+
+        // 把目前這一格換成可以直接修改的畫布（保留原圖，供「還原」筆刷使用）
+        function ensureBrushCanvas(idx) {
+            const ed = state.editor;
+            const img = ed.sourceImages[idx];
+            if (img._brushWork) return img;
+            let base = img;
+            if (bgIsApplied() && ed.bgOriginals && ed.bgOriginals[idx] &&
+                ed.bgOriginals[idx].width === img.width && ed.bgOriginals[idx].height === img.height) {
+                base = ed.bgOriginals[idx]; // 去背過的話，還原筆刷可以把背景色也刷回來
+            }
+            const c = document.createElement('canvas');
+            c.width = img.width;
+            c.height = img.height;
+            c.getContext('2d').drawImage(img, 0, 0);
+            c._brushWork = true;
+            c._brushBase = base;
+            c._resetSnap = cropCanvas(img, 0, 0, img.width, img.height);
+            ed.sourceImages[idx] = c;
+            return c;
+        }
+
+        function brushIsActive() { return brushState.active; }
+
+        // 還原筆刷第一次用在切割圖上：把畫布擴大成「含周圍原圖」的大小，畫面位置維持不動
+        function expandToSliceContext(idx) {
+            const ed = state.editor;
+            const sc = ed.sliceCtx;
+            if (!sc || idx !== 0 || ed.sourceImages.length !== 1) return null;
+            const img = ed.sourceImages[0];
+            if (img._ctxExpanded) return img;
+            const g = editorImageGeom(0);
+            const big = document.createElement('canvas');
+            big.width = sc.raw.width; big.height = sc.raw.height;
+            big.getContext('2d').drawImage(img, sc.ox, sc.oy);
+            big._brushWork = true;
+            big._ctxExpanded = true;
+            big._resetSnap = cropCanvas(big, 0, 0, big.width, big.height);
+            // 去背前原圖也改成同樣大小，「還原原圖」才會對得上
+            if (ed.bgOriginals && ed.bgOriginals[0]) {
+                const bo = document.createElement('canvas');
+                bo.width = big.width; bo.height = big.height;
+                bo.getContext('2d').drawImage(ed.bgOriginals[0], sc.ox, sc.oy);
+                ed.bgOriginals[0] = bo;
+                sc._bgOx = 0; sc._bgOy = 0;
+            }
+            // 讓角色在畫面上的大小與位置不變
+            const canvas = document.getElementById('editor-canvas');
+            const margin = ed.autoMargin ? 10 + (ed.outline || 0) : 0;
+            const availW = Math.max(10, canvas.width - margin * 2), availH = Math.max(10, canvas.height - margin * 2);
+            const fit = Math.min(availW / big.width, availH / big.height);
+            ed.scale = g.s / fit * 100;
+            ed.offsetX = g.drawX - sc.ox * g.s - (canvas.width - big.width * g.s) / 2;
+            ed.offsetY = g.drawY - sc.oy * g.s - (canvas.height - big.height * g.s) / 2;
+            document.getElementById('sticker-scale-range').value = Math.round(ed.scale);
+            document.getElementById('scale-val-label').textContent = `${Math.round(ed.scale)}%`;
+            sc.ox = 0; sc.oy = 0;
+            ed.sourceImages[0] = big;
+            return big;
+        }
+
+        function brushStart(cx, cy) {
+            let g = editorImageGeom();
+            if (!g) return;
+            if (state.editor.tool === 'restore' && state.editor.sliceCtx) {
+                expandToSliceContext(g.idx);
+                g = editorImageGeom();
+            }
+            const work = ensureBrushCanvas(g.idx);
+            const ctx = work.getContext('2d', { willReadFrequently: true });
+            brushState.undo.push({ canvas: work, data: ctx.getImageData(0, 0, work.width, work.height) });
+            if (brushState.undo.length > 12) brushState.undo.shift();
+            if (typeof draft !== 'undefined' && draft.blobCache) draft.blobCache.delete(work);
+            brushState.active = true;
+            brushState.canvas = work;
+            brushState.last = null;
+            setEditorDirty(true);
+            brushMove(cx, cy);
+        }
+
+        function brushMove(cx, cy) {
+            const ed = state.editor;
+            const work = brushState.canvas;
+            const idx = ed.sourceImages.indexOf(work);
+            if (idx < 0) return;
+            const g = editorImageGeom(idx);
+            const x = (cx - g.drawX) / g.s;
+            const y = (cy - g.drawY) / g.s;
+            const r = Math.max(0.5, ed.brushSize / 2 / g.s);
+            const ctx = work.getContext('2d');
+            const from = brushState.last || { x, y };
+            const dist = Math.hypot(x - from.x, y - from.y);
+            const step = Math.max(0.5, r / 3);
+            const n = Math.max(1, Math.ceil(dist / step));
+            for (let i = 1; i <= n; i++) {
+                const px = from.x + (x - from.x) * i / n;
+                const py = from.y + (y - from.y) * i / n;
+                if (ed.tool === 'erase') {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath();
+                    ctx.arc(px, py, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    const bx = Math.max(0, Math.floor(px - r - 1)), by = Math.max(0, Math.floor(py - r - 1));
+                    const bw = Math.min(work.width - bx, Math.ceil(r * 2 + 3)), bh = Math.min(work.height - by, Math.ceil(r * 2 + 3));
+                    if (bw <= 0 || bh <= 0) continue;
+                    const sc = ed.sliceCtx;
+                    const base = (work._ctxExpanded && sc)
+                        ? (document.getElementById('brush-with-bg').checked ? sc.raw : sc.cut)
+                        : (document.getElementById('brush-with-bg').checked ? work._brushBase : (work._resetSnap || work._brushBase));
+                    // 結果 = 目前 ×(1−遮罩) + 原圖 × 遮罩，筆刷邊緣才不會留下圈紋
+                    const tmp = brushState.tmp || (brushState.tmp = document.createElement('canvas'));
+                    tmp.width = bw; tmp.height = bh;
+                    const t = tmp.getContext('2d');
+                    t.clearRect(0, 0, bw, bh);
+                    t.drawImage(base, bx, by, bw, bh, 0, 0, bw, bh);
+                    t.globalCompositeOperation = 'destination-in';
+                    t.beginPath(); t.arc(px - bx, py - by, r, 0, Math.PI * 2); t.fill();
+                    t.globalCompositeOperation = 'source-over';
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.drawImage(tmp, bx, by);
+                    ctx.restore();
+                }
+            }
+            brushState.last = { x, y };
+            renderEditorCanvas();
+        }
+
+        function brushEnd() {
+            if (!brushState.active) return;
+            brushState.active = false;
+            brushState.last = null;
+            renderFramesStrip();
+        }
+
+        function brushUndo() {
+            const ed = state.editor;
+            while (brushState.undo.length) {
+                const u = brushState.undo.pop();
+                if (ed.sourceImages.indexOf(u.canvas) < 0) continue; // 這張已經被換掉了
+                u.canvas.getContext('2d').putImageData(u.data, 0, 0);
+                if (draft.blobCache) draft.blobCache.delete(u.canvas);
+                setEditorDirty(true);
+                renderEditorCanvas();
+                renderFramesStrip();
+                return;
+            }
+            showToast('沒有可以復原的筆刷動作', 'info');
+        }
+
+        function brushResetFrame() {
+            const ed = state.editor;
+            const g = editorImageGeom();
+            if (!g || !g.img._brushWork) { showToast('這一格還沒有用筆刷修改過', 'info'); return; }
+            const work = g.img;
+            const ctx = work.getContext('2d', { willReadFrequently: true });
+            brushState.undo.push({ canvas: work, data: ctx.getImageData(0, 0, work.width, work.height) });
+            ctx.clearRect(0, 0, work.width, work.height);
+            ctx.drawImage(work._resetSnap || work._brushBase, 0, 0);
+            if (draft.blobCache) draft.blobCache.delete(work);
+            setEditorDirty(true);
+            renderEditorCanvas();
+            renderFramesStrip();
+        }
+
+        // 取得圖片有內容的範圍（alpha > 8）
+        function contentBounds(src) {
+            const w = src.width, h = src.height;
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(src, 0, 0);
+            const d = ctx.getImageData(0, 0, w, h).data;
+            let x0 = w, y0 = h, x1 = -1, y1 = -1;
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    if (d[(y * w + x) * 4 + 3] > 8) {
+                        if (x < x0) x0 = x;
+                        if (x > x1) x1 = x;
+                        if (y < y0) y0 = y;
+                        if (y > y1) y1 = y;
+                    }
+                }
+            }
+            return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+        }
+
+        function cropCanvas(src, x, y, w, h) {
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, w); c.height = Math.max(1, h);
+            c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, w, h);
+            return c;
+        }
+
+        function trimToContent(src, pad = 2) {
+            const b = contentBounds(src);
+            if (!b) return src;
+            const x = Math.max(0, b.x - pad), y = Math.max(0, b.y - pad);
+            const w = Math.min(src.width - x, b.w + pad * 2), h = Math.min(src.height - y, b.h + pad * 2);
+            if (w === src.width && h === src.height) return src;
+            return cropCanvas(src, x, y, w, h);
+        }
+
+        // 步驟 2：裁掉透明邊，讓角色填滿畫布（去背後圖片四周常留一大圈空白，看起來放不大）
+        function trimEditorSources() {
+            const ed = state.editor;
+            if (!ed.sourceImages.length) return;
+            let changed = 0;
+            ed.sourceImages = ed.sourceImages.map((img, i) => {
+                const b = contentBounds(img);
+                const t = trimToContent(img);
+                if (t !== img) {
+                    changed++;
+                    if (i === 0 && ed.sliceCtx && b) {
+                        ed.sliceCtx.ox += Math.max(0, b.x - 2);
+                        ed.sliceCtx.oy += Math.max(0, b.y - 2);
+                    }
+                }
+                return t;
+            });
+            ed.bgOriginals = null; // 尺寸已變，去背前原圖對不上了
+            ed.bgApplied = null;
+            if (!changed) { showToast('圖片四周沒有可裁掉的透明邊（若背景還沒去掉，請先去背）', 'info'); return; }
+            ed.offsetX = 0; ed.offsetY = 0;
+            setEditorDirty(true);
+            renderEditorCanvas();
+            renderFramesStrip();
+            showToast('已裁掉透明邊，角色會填滿畫布');
+        }
+
+        function setupV7Canvas() {
+            const canvas = document.getElementById('editor-canvas');
+            state.editor.tool = 'move';
+            state.editor.brushSize = 24;
+
+            // 滾輪縮放（以滑鼠位置為中心）
+            canvas.addEventListener('wheel', e => {
+                if (!state.editor.sourceImages.length) return;
+                e.preventDefault();
+                const ed = state.editor;
+                const old = ed.scale;
+                const next = Math.min(400, Math.max(30, Math.round(old * (e.deltaY < 0 ? 1.08 : 1 / 1.08))));
+                if (next === old) return;
+                const k = next / old;
+                const p = canvasPoint(e.clientX, e.clientY);
+                const c = document.getElementById('editor-canvas');
+                ed.offsetX += (p.x - c.width / 2 - ed.offsetX) * (1 - k);
+                ed.offsetY += (p.y - c.height / 2 - ed.offsetY) * (1 - k);
+                ed.scale = next;
+                document.getElementById('sticker-scale-range').value = next;
+                document.getElementById('scale-val-label').textContent = `${next}%`;
+                setEditorDirty(true);
+                renderEditorCanvas();
+            }, { passive: false });
+
+            canvas.addEventListener('mousemove', e => {
+                if (state.editor.tool === 'move' || brushState.active) return;
+                state.editor.brushHover = canvasPoint(e.clientX, e.clientY);
+                renderEditorCanvas();
+            });
+            canvas.addEventListener('mouseleave', () => {
+                if (brushState.active) return;
+                state.editor.brushHover = null;
+                renderEditorCanvas();
+            });
+            // 觸控筆刷
+            canvas.addEventListener('touchstart', e => {
+                if (state.editor.tool === 'move' || e.touches.length !== 1) return;
+                e.preventDefault();
+                const p = canvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                brushStart(p.x, p.y);
+            }, { passive: false });
+            canvas.addEventListener('touchmove', e => {
+                if (!brushState.active || e.touches.length !== 1) return;
+                e.preventDefault();
+                const p = canvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                brushMove(p.x, p.y);
+            }, { passive: false });
+            window.addEventListener('touchend', brushEnd);
+
+            window.addEventListener('keydown', e => {
+                if (state.currentStep !== 2) return;
+                const t = e.target && e.target.tagName;
+                if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && brushState.undo.length) { e.preventDefault(); brushUndo(); }
+                else if (e.key === '[' || e.key === ']') {
+                    const v = Math.min(160, Math.max(4, state.editor.brushSize + (e.key === ']' ? 4 : -4)));
+                    document.getElementById('brush-size').value = v;
+                    setBrushSize(v);
+                }
+                else if (e.key.toLowerCase() === 'e') setEditorTool('erase');
+                else if (e.key.toLowerCase() === 'r') setEditorTool('restore');
+                else if (e.key.toLowerCase() === 'v') setEditorTool('move');
+            });
+        }
+
+        // ==================== v7：網格切割（AI 拼圖 → 一次填滿多個槽位）====================
+        const slicer = { img: null, W: 0, H: 0, colProf: null, rowProf: null, mask: null, bg: null, xsBand: [], ys: [], sel: new Set(), selKey: '' };
+
+        // v7：還沒做好的槽位（沒有圖、或只是示範圖），依序號排列
+        function emptyStickerIds() {
+            return stickerIds().filter(id => { const s = state.slots[id]; return !s || !s.filled || s.isDemo; });
+        }
+        function slotIsEmpty(id) { const s = state.slots[id]; return !s || !s.filled || s.isDemo; }
+
+        function sliceFillModeChanged() {
+            const mode = document.getElementById('slice-fillmode').value;
+            document.getElementById('slice-start').classList.toggle('hidden', mode !== 'seq');
+            sliceUpdateTargetHint();
+        }
+        function sliceSelectedCells() {
+            if (!slicer.img) return [];
+            const { cols, rows } = sliceLines();
+            const out = [];
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                if (slicer.sel.has(r * cols + c)) out.push([c, r]);
+            }
+            return out;
+        }
+        function sliceTargetIds(n) {
+            const ids = stickerIds();
+            if (document.getElementById('slice-fillmode').value === 'empty') return emptyStickerIds().slice(0, n);
+            const start = parseInt(document.getElementById('slice-start').value, 10) || 0;
+            return ids.slice(start, start + n);
+        }
+        function sliceUpdateTargetHint() {
+            const el = document.getElementById('slice-target-hint');
+            if (!el) return;
+            const n = slicer.img ? slicer.sel.size : 0;
+            const targets = sliceTargetIds(n);
+            if (!n) { el.textContent = '還沒有選任何一張'; return; }
+            if (!targets.length) { el.textContent = '沒有可以填的槽位'; return; }
+            const list = targets.length > 6 ? `${targets.slice(0, 6).join('、')}…` : targets.join('、');
+            el.textContent = `→ ${list}` + (targets.length < n ? `（只夠放 ${targets.length} 張）` : '');
+        }
+        function sliceSelectAll(on) {
+            const { cols, rows } = sliceLines();
+            slicer.sel = new Set(on ? Array.from({ length: cols * rows }, (_, i) => i) : []);
+            sliceRefresh();
+        }
+        function sliceToggleCellAt(e) {
+            if (!slicer.img) return;
+            const cv = document.getElementById('slice-preview');
+            const rect = cv.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width * slicer.W;
+            const y = (e.clientY - rect.top) / rect.height * slicer.H;
+            const { cols, rows } = sliceLines();
+            let r = -1;
+            for (let k = 0; k < rows; k++) if (y >= slicer.ys[k] && y < slicer.ys[k + 1]) r = k;
+            if (r < 0) return;
+            let c = -1;
+            const xs = slicer.xsBand[r];
+            for (let k = 0; k < cols; k++) if (x >= xs[k] && x < xs[k + 1]) c = k;
+            if (c < 0) return;
+            const i = r * cols + c;
+            if (slicer.sel.has(i)) slicer.sel.delete(i); else slicer.sel.add(i);
+            sliceRefresh();
+        }
+
+        function openSliceModal() {
+            if (currentType().slots) {
+                showToast('主題的每張圖檔名與尺寸都不同，無法用網格切割批次填入', 'warn');
+                return;
+            }
+            const sel = document.getElementById('slice-start');
+            const ids = stickerIds();
+            sel.innerHTML = ids.map((id, i) => `<option value="${i}">從 ${id} 開始${slotIsEmpty(id) ? '' : '（已有圖）'}</option>`).join('');
+            // 有空位（例如刪掉過幾張）時預設補空位；全都做好了就改成依序覆蓋
+            const empties = emptyStickerIds();
+            document.getElementById('slice-fillmode').value = empties.length ? 'empty' : 'seq';
+            sliceFillModeChanged();
+            const m = document.getElementById('slice-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeSliceModal() {
+            const m = document.getElementById('slice-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // v7：白邊統一調整（逐張用各自的縮放／位置重新輸出，只換白邊）
+        let outlineBatchBusy = false;
+        async function applyOutlineToAll(ol, color, onlyIds) {
+            return applyStyleToAll(ed => {
+                ed.outline = ol;
+                ed.outlineColor = color;
+                document.getElementById('outline-range').value = ol;
+                document.getElementById('outline-color').value = color;
+                document.getElementById('outline-val-label').textContent = `${ol} px`;
+            }, onlyIds, `已把 ${ol} px 白邊套用到`);
+        }
+        async function applyStyleToAll(setFn, onlyIds, doneText) {
+            if (outlineBatchBusy) return;
+            const order = Array.from(document.getElementById('active-slot-select').options).map(o => o.value);
+            const ids = (onlyIds || order).filter(id => {
+                const s = state.slots[id];
+                return s && s.filled && !s.isDemo && ((s.sourceImages && s.sourceImages.length) || (s._sourceBufs && s._sourceBufs.length));
+            });
+            if (!ids.length) { showToast('還沒有做好的貼圖可以套用', 'info'); return; }
+            outlineBatchBusy = true;
+            const keep = state.activeSlotId;
+            let ok = 0, fail = 0;
+            showToast(`正在套用到 ${ids.length} 張…`, 'info');
+            for (const id of ids) {
+                const slot = state.slots[id];
+                if (slot._sourceBufs && slot._sourceBufs.length && (!slot.sourceImages || !slot.sourceImages.length)) {
+                    await hydrateSlotSources(slot);
+                }
+                state.activeSlotId = id;
+                document.getElementById('active-slot-select').value = id;
+                loadSlotIntoEditor(id);
+                setFn(state.editor);
+                if (saveCurrentSlot(false, true)) ok++; else fail++;
+                await new Promise(r => setTimeout(r, 0)); // 讓畫面有機會更新
+            }
+            state.activeSlotId = keep;
+            document.getElementById('active-slot-select').value = keep;
+            loadSlotIntoEditor(keep);
+            outlineBatchBusy = false;
+            renderSlotsGrid();
+            updateChatSimulator();
+            if (state.currentStep === 4) runFullValidation();
+            showToast(fail ? `已套用 ${ok} 張，${fail} 張失敗（可能超過檔案大小上限）` : `${doneText} ${ok} 張貼圖`, fail ? 'warn' : 'success');
+        }
+
+        // v7：刪除槽位（清空這張貼圖，連同自動保存的草稿）
+        // ==================== v7：步驟二貼圖縮圖列、鍵盤切換、「更多」選單 ====================
+        let slotStripRaf = 0;
+        function scheduleSlotStrip() {
+            if (slotStripRaf) return;
+            slotStripRaf = requestAnimationFrame(() => { slotStripRaf = 0; renderSlotStrip(); });
+        }
+        function renderSlotStrip() {
+            const strip = document.getElementById('slot-strip');
+            const sel = document.getElementById('active-slot-select');
+            if (!strip || !sel) return;
+            const ids = Array.from(sel.options).map(o => o.value);
+            const stickers = new Set(stickerIds());
+            let html = '', prevSticker = null;
+            ids.forEach(id => {
+                const slot = state.slots[id];
+                const filled = slot && slot.filled && slot.dataUrl && !slot.isDemo;
+                const isSticker = stickers.has(id);
+                if (prevSticker === false && isSticker) html += '<div class="w-px self-stretch bg-slate-200 mx-0.5 shrink-0"></div>';
+                prevSticker = isSticker;
+                const active = id === state.activeSlotId;
+                const dirty = active && editorDirty;
+                html += `<button type="button" role="option" aria-selected="${active}" data-strip="${id}" onclick="switchSlot('${id}')"
+                    class="shrink-0 w-14 flex flex-col items-center gap-0.5 group" title="${getSlotSpec(id).filename}">
+                    <span class="relative w-14 h-14 rounded-xl checkerboard overflow-hidden flex items-center justify-center border-2 ${active ? 'border-line ring-2 ring-line/30' : (filled ? 'border-slate-200 group-hover:border-slate-400' : 'border-dashed border-slate-300 group-hover:border-slate-400')}">
+                        ${slot && slot.dataUrl ? `<img src="${slot.dataUrl}" alt="" class="max-w-full max-h-full object-contain ${slot.isDemo ? 'opacity-40' : ''}">` : '<i class="fa-solid fa-plus text-slate-300 text-xs"></i>'}
+                        ${dirty ? '<span class="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500" title="尚未儲存"></span>' : ''}
+                    </span>
+                    <span class="text-[10px] font-mono font-bold ${active ? 'text-line-dark' : 'text-slate-500'}">${id}</span>
+                </button>`;
+            });
+            strip.innerHTML = html;
+            const act = strip.querySelector(`[data-strip="${state.activeSlotId}"]`);
+            if (act) {
+                const l = act.offsetLeft - strip.offsetLeft, r = l + act.offsetWidth;
+                if (l < strip.scrollLeft + 8) strip.scrollLeft = Math.max(0, l - 40);
+                else if (r > strip.scrollLeft + strip.clientWidth - 8) strip.scrollLeft = r - strip.clientWidth + 40;
+            }
+        }
+        function toggleMoreMenu(e) {
+            e.stopPropagation();
+            document.getElementById('more-menu').classList.toggle('hidden');
+        }
+        function closeMoreMenu() { document.getElementById('more-menu').classList.add('hidden'); }
+        document.addEventListener('click', e => {
+            const m = document.getElementById('more-menu');
+            if (m && !m.classList.contains('hidden') && !m.contains(e.target)) m.classList.add('hidden');
+        });
+        // ← → 切換上一張／下一張（在輸入框、選單裡或有視窗開著時不作用）
+        window.addEventListener('keydown', e => {
+            if (state.currentStep !== 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            const t = e.target && e.target.tagName;
+            if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+            if (document.querySelector('.fixed.inset-0.flex:not(.hidden)')) return;
+            e.preventDefault();
+            if (e.key === 'ArrowLeft') prevSlot(); else nextSlot();
+        });
+
+        async function deleteSlot(id) {
+            const slot = state.slots[id];
+            const spec = getSlotSpec(id);
+            if (!slot || !slot.filled) { showToast(`${spec.filename} 本來就是空的`, 'info'); return; }
+            if (!window.confirm(`確定要刪除 ${spec.filename}？這張的圖片與設定都會清掉，無法復原。`)) return;
+            delete state.slots[id];
+            try {
+                if (draft.db) await idbReq(draftStore('slots', 'readwrite').delete(`${state.type}:${id}`));
+            } catch (e) { console.error(e); }
+            if (state.activeSlotId === id) {
+                setEditorDirty(false);
+                state.editor.sourceImages = [];
+                loadSlotIntoEditor(id);
+            }
+            if (state.currentStep === 3) { renderSlotsGrid(); updateChatSimulator(); }
+            if (state.currentStep === 4) runFullValidation();
+            scheduleSlotStrip();
+            showToast(`已刪除 ${spec.filename}`);
+        }
+
+        function currentBgParams() {
+            return {
+                mode: document.getElementById('bg-mode').value,
+                tol: Math.min(150, Math.max(5, parseInt(document.getElementById('bg-tol').value, 10) || 48)),
+                feather: document.getElementById('bg-feather').checked
+            };
+        }
+        // 對編輯器目前這張去背（從原圖重算）
+        function applyBgToEditor(ed, prm) {
+            if (!ed.sourceImages.length) return;
+            const originals = bgIsApplied() ? ed.bgOriginals : ed.sourceImages.slice();
+            ed.bgOriginals = originals;
+            ed.sourceImages = originals.map(img => removeBgAdvanced(img, prm.mode, prm.tol, prm.feather));
+            ed.bgApplied = ed.sourceImages.slice();
+        }
+        function removeBgAllFromEditor() {
+            const prm = currentBgParams();
+            if (!confirmDiscardEditor()) return;
+            setEditorDirty(false);
+            if (!window.confirm(`用「${prm.mode === 'key' ? '綠幕' : '從邊緣'}、容許值 ${prm.tol}${prm.feather ? '、邊緣柔化' : ''}」幫所有已做好的貼圖（含 main、tab）去背？\n已經去過背的會從原圖重新計算；用筆刷修過的地方會被重算覆蓋。`)) return;
+            applyStyleToAll(ed => applyBgToEditor(ed, prm), null, '已去背');
+        }
+        function restoreBgAllFromEditor() {
+            if (!confirmDiscardEditor()) return;
+            setEditorDirty(false);
+            if (!window.confirm('把所有貼圖都還原成去背前的原圖？（沒有保留原圖的會略過）')) return;
+            applyStyleToAll(ed => {
+                if (!bgIsApplied()) return;
+                ed.sourceImages = ed.bgOriginals.slice();
+                ed.bgOriginals = null;
+                ed.bgApplied = null;
+            }, null, '已還原');
+        }
+
+        function applyBgFillToAllFromEditor() {
+            readBgFillInputs();
+            const { bgFill, bgFillColor, bgRadius } = state.editor;
+            if (!confirmDiscardEditor()) return;
+            setEditorDirty(false);
+            const name = bgFill === 'none' ? '不加底色' : (bgFill === 'round' ? '圓角色塊' : '方形色塊');
+            if (!window.confirm(`把所有已做好的貼圖都改成「${name}」？各張的縮放與位置會保留。`)) return;
+            applyStyleToAll(ed => {
+                ed.bgFill = bgFill; ed.bgFillColor = bgFillColor; ed.bgRadius = bgRadius;
+                writeBgFillInputs();
+            }, null, `已把「${name}」套用到`);
+        }
+
+        function applyOutlineToAllFromEditor() {
+            const ol = parseInt(document.getElementById('outline-range').value, 10) || 0;
+            const color = document.getElementById('outline-color').value || '#ffffff';
+            if (!confirmDiscardEditor()) return;
+            setEditorDirty(false);
+            if (!window.confirm(`把所有已做好的貼圖都改成 ${ol} px 白邊？各張的縮放與位置會保留。`)) return;
+            applyOutlineToAll(ol, color);
+        }
+
+        function sliceChangeImage() {
+            document.getElementById('slice-file').click();
+        }
+
+        function sliceLoadFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    slicer.img = img;
+                    slicer.W = img.width;
+                    slicer.H = img.height;
+                    sliceAnalyze();
+                    sliceAutoDetect(true);
+                    document.getElementById('slice-body').classList.remove('hidden');
+                    document.getElementById('slice-drop').classList.add('hidden');
+                    sliceRefresh();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 算出每一欄、每一列有多少「非背景」像素，用來找到貼紙之間的空白縫
+        function sliceAnalyze() {
+            const { W, H } = slicer;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(slicer.img, 0, 0);
+            const d = ctx.getImageData(0, 0, W, H).data;
+            const transparentBg = d[3] < 10;
+            const r0 = d[0], g0 = d[1], b0 = d[2];
+            const tol = parseInt(document.getElementById('slice-bgtol').value, 10) || 40;
+            const t2 = tol * tol;
+            const col = new Float32Array(W), row = new Float32Array(H);
+            const mask = new Uint8Array(W * H);
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    const i = (y * W + x) * 4;
+                    let fg;
+                    if (transparentBg) fg = d[i + 3] > 16;
+                    else {
+                        const dr = d[i] - r0, dg = d[i + 1] - g0, db = d[i + 2] - b0;
+                        fg = d[i + 3] > 16 && dr * dr + dg * dg + db * db > t2;
+                    }
+                    if (fg) { col[x]++; row[y]++; mask[y * W + x] = 1; }
+                }
+            }
+            slicer.mask = mask;
+            slicer.colProf = col;
+            slicer.rowProf = row;
+            slicer.bg = transparentBg ? null : [r0, g0, b0];
+        }
+
+        function smoothProfile(p, r) {
+            const out = new Float32Array(p.length);
+            for (let i = 0; i < p.length; i++) {
+                let s = 0, n = 0;
+                for (let k = -r; k <= r; k++) { const j = i + k; if (j >= 0 && j < p.length) { s += p[j]; n++; } }
+                out[i] = s / n;
+            }
+            return out;
+        }
+
+        // 理想位置附近，找「內容最少」的那條縫；有一整段空白就取中間
+        function snapBoundary(prof, ideal, win) {
+            const lo = Math.max(1, Math.round(ideal - win)), hi = Math.min(prof.length - 1, Math.round(ideal + win));
+            let min = Infinity;
+            for (let i = lo; i <= hi; i++) if (prof[i] < min) min = prof[i];
+            const eps = min + Math.max(0.5, min * 0.05);
+            let best = null, i = lo;
+            while (i <= hi) {
+                if (prof[i] <= eps) {
+                    let j = i;
+                    while (j + 1 <= hi && prof[j + 1] <= eps) j++;
+                    const center = (i + j) / 2;
+                    if (best === null || Math.abs(center - ideal) < Math.abs(best - ideal)) best = center;
+                    i = j + 1;
+                } else i++;
+            }
+            return Math.round(best === null ? ideal : best);
+        }
+
+        function sliceLines() {
+            const cols = Math.max(1, parseInt(document.getElementById('slice-cols').value, 10) || 1);
+            const rows = Math.max(1, parseInt(document.getElementById('slice-rows').value, 10) || 1);
+            const m = Math.max(0, parseInt(document.getElementById('slice-margin').value, 10) || 0);
+            const snap = document.getElementById('slice-snap').checked;
+            const { W, H, mask } = slicer;
+            // 先決定橫線（整張圖一起看），再「每一列各自」決定直線，AI 拼圖常常排得歪歪的
+            const cellH = (H - m * 2) / rows;
+            const smRow = smoothProfile(slicer.rowProf, 2);
+            const ys = [m];
+            for (let k = 1; k < rows; k++) {
+                const ideal = m + cellH * k;
+                ys.push(snap ? snapBoundary(smRow, ideal, cellH * 0.22) : Math.round(ideal));
+            }
+            ys.push(H - m);
+            const cellW = (W - m * 2) / cols;
+            const xsBand = [];
+            for (let r = 0; r < rows; r++) {
+                const prof = new Float32Array(W);
+                for (let y = ys[r]; y < ys[r + 1]; y++) {
+                    const o = y * W;
+                    for (let x = 0; x < W; x++) prof[x] += mask[o + x];
+                }
+                const sm = smoothProfile(prof, 2);
+                const arr = [m];
+                for (let k = 1; k < cols; k++) {
+                    const ideal = m + cellW * k;
+                    arr.push(snap ? snapBoundary(sm, ideal, cellW * 0.22) : Math.round(ideal));
+                }
+                arr.push(W - m);
+                xsBand.push(arr);
+            }
+            slicer.ys = ys;
+            slicer.xsBand = xsBand;
+            return { cols, rows };
+        }
+
+        // 自動猜欄列數：找出「最多的格數」，而且每條切線都能落在幾乎沒有內容的縫上
+        function sliceAutoDetect(silent) {
+            const guess = (prof, len, other) => {
+                const sm = smoothProfile(prof, 2);
+                for (let n = 12; n >= 2; n--) {
+                    const cell = len / n;
+                    let ok = true;
+                    for (let k = 1; k < n && ok; k++) {
+                        const pos = snapBoundary(sm, cell * k, cell * 0.22);
+                        if (sm[Math.min(sm.length - 1, pos)] > other * 0.08) ok = false;
+                    }
+                    if (ok) return n;
+                }
+                return null;
+            };
+            const cols = guess(slicer.colProf, slicer.W, slicer.H), rows = guess(slicer.rowProf, slicer.H, slicer.W);
+            if (cols) document.getElementById('slice-cols').value = cols;
+            if (rows) document.getElementById('slice-rows').value = rows;
+            if (!silent) {
+                showToast(cols || rows ? `偵測到 ${cols || '?'} 欄 × ${rows || '?'} 列，請對照預覽確認` : '猜不出欄列數，請手動輸入', cols || rows ? 'success' : 'warn');
+                sliceRefresh();
+            }
+        }
+
+        function sliceRefresh() {
+            if (!slicer.img) return;
+            const { cols, rows } = sliceLines();
+            const key = `${slicer.W}x${slicer.H}:${cols}x${rows}`;
+            if (slicer.selKey !== key) { // 換圖或改欄列數：預設全選
+                slicer.selKey = key;
+                slicer.sel = new Set(Array.from({ length: cols * rows }, (_, i) => i));
+            }
+            const cv = document.getElementById('slice-preview');
+            const maxW = 640;
+            const sc = Math.min(1, maxW / slicer.W);
+            cv.width = Math.round(slicer.W * sc);
+            cv.height = Math.round(slicer.H * sc);
+            const ctx = cv.getContext('2d');
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(slicer.img, 0, 0, cv.width, cv.height);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(244,63,94,0.9)';
+            ctx.fillStyle = 'rgba(244,63,94,0.95)';
+            ctx.font = 'bold 12px sans-serif';
+            slicer.ys.forEach(y => { ctx.beginPath(); ctx.moveTo(0, y * sc); ctx.lineTo(cv.width, y * sc); ctx.stroke(); });
+            let n = 1;
+            for (let r = 0; r < rows; r++) {
+                const xs = slicer.xsBand[r];
+                xs.forEach(x => { ctx.beginPath(); ctx.moveTo(x * sc, slicer.ys[r] * sc); ctx.lineTo(x * sc, slicer.ys[r + 1] * sc); ctx.stroke(); });
+                for (let c = 0; c < cols; c++) {
+                    const x0 = xs[c] * sc, y0 = slicer.ys[r] * sc, cw = (xs[c + 1] - xs[c]) * sc, ch = (slicer.ys[r + 1] - slicer.ys[r]) * sc;
+                    if (!slicer.sel.has(r * cols + c)) {
+                        ctx.save();
+                        ctx.fillStyle = 'rgba(15,23,42,0.62)';
+                        ctx.fillRect(x0, y0, cw, ch);
+                        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+                        ctx.lineWidth = 3;
+                        const m = Math.min(cw, ch) * 0.18;
+                        ctx.beginPath();
+                        ctx.moveTo(x0 + cw / 2 - m, y0 + ch / 2 - m); ctx.lineTo(x0 + cw / 2 + m, y0 + ch / 2 + m);
+                        ctx.moveTo(x0 + cw / 2 + m, y0 + ch / 2 - m); ctx.lineTo(x0 + cw / 2 - m, y0 + ch / 2 + m);
+                        ctx.stroke();
+                        ctx.restore();
+                    } else {
+                        ctx.save();
+                        ctx.fillStyle = '#06c755';
+                        ctx.beginPath(); ctx.arc(x0 + cw - 12, y0 + 12, 8, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(x0 + cw - 16, y0 + 12); ctx.lineTo(x0 + cw - 13, y0 + 15); ctx.lineTo(x0 + cw - 8, y0 + 9); ctx.stroke();
+                        ctx.restore();
+                    }
+                    ctx.fillText(String(n++), x0 + 4, y0 + 14);
+                }
+            }
+            document.getElementById('slice-info').textContent = `${cols} × ${rows} = ${cols * rows} 格，已選 ${slicer.sel.size} 張（原圖 ${slicer.W} × ${slicer.H}px）`;
+            sliceUpdateTargetHint();
+        }
+
+        // 去掉「碰到切割邊緣的小碎片」（相鄰貼紙被切進來的邊角）
+        function removeEdgeFragments(canvas, pad, ratio) {
+            // 只用「看得出來是內容」的像素判斷連通（半透明的淡淡光暈不算），避免整個被光暈連在一起
+            const w = canvas.width, h = canvas.height;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const img = ctx.getImageData(0, 0, w, h);
+            const d = img.data;
+            const label = new Int32Array(w * h);
+            const areas = [0];
+            const touches = [false];
+            let n = 0;
+            const stack = new Int32Array(w * h);
+            for (let p0 = 0; p0 < w * h; p0++) {
+                if (label[p0] || d[p0 * 4 + 3] <= 160) continue;
+                n++;
+                let area = 0, touch = false, sp = 0;
+                stack[sp++] = p0; label[p0] = n;
+                while (sp > 0) {
+                    const p = stack[--sp];
+                    area++;
+                    const x = p % w, y = (p / w) | 0;
+                    if (x <= pad || y <= pad || x >= w - 1 - pad || y >= h - 1 - pad) touch = true;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            if (!dx && !dy) continue;
+                            const nx = x + dx, ny = y + dy;
+                            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                            const q = ny * w + nx;
+                            if (!label[q] && d[q * 4 + 3] > 160) { label[q] = n; stack[sp++] = q; }
+                        }
+                    }
+                }
+                areas.push(area); touches.push(touch);
+            }
+            const maxArea = Math.max(0, ...areas);
+            let removed = 0;
+            for (let p = 0; p < w * h; p++) {
+                const l = label[p];
+                if (l && touches[l] && areas[l] < maxArea * ratio) { d[p * 4 + 3] = 0; removed++; }
+            }
+            if (removed) ctx.putImageData(img, 0, 0);
+            return canvas;
+        }
+
+        // v7：保留這一格「往外多 35%」的原圖，讓還原筆刷可以刷回被切掉的部分
+        function sliceContextFor(x0, y0, w, h, imgX, imgY, doBg) {
+            const ex = Math.round(w * 0.35), ey = Math.round(h * 0.35);
+            const cx0 = Math.max(0, x0 - ex), cy0 = Math.max(0, y0 - ey);
+            const cx1 = Math.min(slicer.W, x0 + w + ex), cy1 = Math.min(slicer.H, y0 + h + ey);
+            const cw = cx1 - cx0, ch = cy1 - cy0;
+            const raw = document.createElement('canvas');
+            raw.width = cw; raw.height = ch;
+            raw.getContext('2d').drawImage(slicer.img, cx0, cy0, cw, ch, 0, 0, cw, ch);
+            let cut = raw;
+            if (doBg && slicer.bg) {
+                const P = 3;
+                const pad = document.createElement('canvas');
+                pad.width = cw + P * 2; pad.height = ch + P * 2;
+                const pctx = pad.getContext('2d');
+                pctx.fillStyle = `rgb(${slicer.bg[0]},${slicer.bg[1]},${slicer.bg[2]})`;
+                pctx.fillRect(0, 0, pad.width, pad.height);
+                pctx.drawImage(raw, P, P);
+                const tol = parseInt(document.getElementById('slice-tol').value, 10) || 30;
+                cut = cropCanvas(removeBgAdvanced(pad, 'edge', tol, document.getElementById('slice-feather').checked), P, P, cw, ch);
+            }
+            return { raw, cut, ox: imgX - cx0, oy: imgY - cy0 };
+        }
+
+        function sliceMakeCell(c, r) {
+            const inset = Math.max(0, parseInt(document.getElementById('slice-inset').value, 10) || 0);
+            const x0 = slicer.xsBand[r][c] + inset, x1 = slicer.xsBand[r][c + 1] - inset;
+            const y0 = slicer.ys[r] + inset, y1 = slicer.ys[r + 1] - inset;
+            const w = Math.max(2, x1 - x0), h = Math.max(2, y1 - y0);
+            const doBg = document.getElementById('slice-removebg').checked && slicer.bg;
+            const P = 3; // 四周補一圈背景色，這樣從邊緣去背才不會被鄰居的邊角擋住
+            const cell = document.createElement('canvas');
+            cell.width = w + P * 2; cell.height = h + P * 2;
+            const ctx = cell.getContext('2d', { willReadFrequently: true });
+            if (doBg) { ctx.fillStyle = `rgb(${slicer.bg[0]},${slicer.bg[1]},${slicer.bg[2]})`; ctx.fillRect(0, 0, cell.width, cell.height); }
+            ctx.drawImage(slicer.img, x0, y0, w, h, P, P, w, h);
+            let out = cell;
+            if (doBg) {
+                const tol = parseInt(document.getElementById('slice-tol').value, 10) || 30;
+                out = removeBgAdvanced(cell, 'edge', tol, document.getElementById('slice-feather').checked);
+                if (document.getElementById('slice-frag').checked) removeEdgeFragments(out, P + 1, 0.15);
+                let rx = P, ry = P, rw = w, rh = h;
+                if (document.getElementById('slice-trim').checked) {
+                    const bnd = contentBounds(out);
+                    if (bnd) {
+                        rx = Math.max(0, bnd.x - 2); ry = Math.max(0, bnd.y - 2);
+                        rw = Math.min(out.width - rx, bnd.w + 4); rh = Math.min(out.height - ry, bnd.h + 4);
+                    }
+                }
+                slicer.lastRaw = cropCanvas(cell, rx, ry, rw, rh); // 去背前的同一塊，供「還原原圖」
+                out = cropCanvas(out, rx, ry, rw, rh);
+                slicer.lastCtx = sliceContextFor(x0, y0, w, h, x0 + rx - P, y0 + ry - P, true);
+            } else {
+                out = cropCanvas(out, P, P, w, h);
+                slicer.lastRaw = null;
+                slicer.lastCtx = sliceContextFor(x0, y0, w, h, x0, y0, false);
+            }
+            return out;
+        }
+
+        function sliceApply() {
+            if (!slicer.img) return;
+            if (!confirmDiscardEditor()) return;
+            const cells = sliceSelectedCells();
+            if (!cells.length) { showToast('還沒有選任何一張，點預覽上的格子來選', 'warn'); return; }
+            const targets = sliceTargetIds(cells.length);
+            const count = Math.min(cells.length, targets.length);
+            if (count <= 0) { showToast('沒有空的槽位可以填。可以在步驟 1 增加張數，或改成「從指定槽位依序填」', 'warn'); return; }
+            const filledAhead = targets.slice(0, count).filter(id => !slotIsEmpty(id)).length;
+            if (filledAhead && !window.confirm(`這會覆蓋 ${filledAhead} 個已經做好的槽位，確定嗎？`)) return;
+            const makeMain = slotIsEmpty('main') || targets[0] === stickerIds()[0];
+
+            let ok = 0, firstError = null, firstImg = null;
+            for (let i = 0; i < count; i++) {
+                const slotId = targets[i];
+                const spec = getSlotSpec(slotId);
+                const img = sliceMakeCell(cells[i][0], cells[i][1]);
+                const raw = slicer.lastRaw;
+                const sctx = slicer.lastCtx;
+                if (i === 0) firstImg = img;
+                try {
+                    if (spec.isAnimated) {
+                        const frames = makeBounceFrames(img);
+                        const canvases = frames.map(f => fitToCanvas(f, spec.maxW, spec.maxH, 0));
+                        const result = canvasesToApng(canvases, 2, 2, spec.maxBytes);
+                        commitSlot(slotId, canvases[0], result.bytes, { sourceImages: frames, frameCount: frames.length, durationSec: 2, loops: 2, colors: result.colors });
+                    } else {
+                        const c = fitToCanvas(img, spec.maxW, spec.maxH, spec.marginRequired ? 10 : 0);
+                        commitSlot(slotId, c, canvasToPngBytes(c), { sourceImages: [img], bgOriginals: raw ? [raw] : null, sliceCtx: sctx || null });
+                    }
+                    ok++;
+                } catch (err) { if (!firstError) firstError = err; }
+            }
+            if (makeMain && firstImg && !currentType().noMain) {
+                try { buildMainAndTab([firstImg], false, 2, 2); } catch (err) { if (!firstError) firstError = err; }
+            }
+            closeSliceModal();
+            setEditorDirty(false);
+            state.editor.sourceImages = [];
+            loadSlotIntoEditor(state.activeSlotId);
+            renderSlotsGrid();
+            updateChatSimulator();
+            const sliceOl = Math.min(10, Math.max(0, parseInt(document.getElementById('slice-outline').value, 10) || 0));
+            if (sliceOl > 0) {
+                const filledIds = targets.slice(0, count);
+                if (makeMain) filledIds.unshift('main', 'tab');
+                applyOutlineToAll(sliceOl, document.getElementById('slice-outline-color').value || '#ffffff', filledIds);
+            }
+            if (firstError) showToast(apngErrorMessage(firstError), 'warn');
+            else showToast(`已切成 ${ok} 張，填入 ${targets.slice(0, count).join('、')}。到步驟 2 可以用筆刷微調每一張`, 'success');
+            if (cells.length > count) showToast(`選了 ${cells.length} 張，但槽位只夠 ${count} 張，其餘未匯入`, 'warn');
         }
 
         // ==================== STEP 4: 官方規範自動檢測與 ZIP 打包 ====================
@@ -3559,7 +5250,7 @@
                     } else if (solidRect.length && s.rectOk) {
                         r.bgWarn.push(`${fn}：${which(solidRect)}圖案是實心矩形（你已確認是方形設計）`);
                     } else if (solidRect.length) {
-                        r.bg.push(`${fn}：${which(solidRect)}圖案是實心矩形，背景可能尚未去背。若這本來就是方形設計，請在步驟 3 按「這是方形設計」`);
+                        r.bg.push(`${fn}：${which(solidRect)}圖案是實心矩形，背景可能尚未去背。若這本來就是方形設計，按下方按鈕確認即可`);
                         r.rectIds.push(id);
                     }
                     if (spec.marginRequired && tight.length && !alphas[0].empty && !fullOpaque.length) {
@@ -3661,7 +5352,9 @@
                     title: T.slots ? '透明度檢測（主要圖片不可去背）' : ('去背透明與留白檢測' + (hasAnim ? '（動態圖逐影格檢查）' : '')),
                     level: lv(r.bg, r.margin.concat(r.bgWarn)),
                     detail: r.bg.length
-                        ? listProblems(r.bg)
+                        ? listProblems(r.bg) + (r.rectIds.length
+                            ? `<div class="mt-2 flex flex-wrap gap-1.5">${r.rectIds.map(id => `<button onclick="confirmRectDesign('${id}')" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">${getSlotSpec(id).filename} 是方形設計</button>`).join('')}${r.rectIds.length > 1 ? `<button onclick="confirmRectDesign(${JSON.stringify(r.rectIds).replace(/"/g, '&quot;')})" class="px-2 py-1 rounded bg-amber-200 hover:bg-amber-300 text-amber-900 text-[11px] font-bold">全部都是方形設計</button>` : ''}</div>`
+                            : '')
                         : ((r.margin.length || r.bgWarn.length)
                             ? [r.bgWarn.length ? `請人工確認以下圖片不是沒去乾淨的背景：<br>${listProblems(r.bgWarn)}` : '',
                                 r.margin.length ? `以下貼圖的圖案離邊界不到 10px，官方建議保留約 10px 留白：<br>${listProblems(r.margin)}` : ''].filter(Boolean).join('<br>')

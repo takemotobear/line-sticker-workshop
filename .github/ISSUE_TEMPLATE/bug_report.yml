@@ -1,0 +1,43 @@
+name: 回報 bug
+description: 工具出錯、結果不對、按了沒反應
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 謝謝你回報！資訊越完整，越快能修好。
+  - type: textarea
+    id: what
+    attributes:
+      label: 發生了什麼事？
+      description: 你預期會怎樣、實際上變成怎樣
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 操作步驟
+      description: 從哪個步驟開始、按了哪些按鈕
+      placeholder: |
+        1. 步驟 1 選「靜態貼圖」16 張
+        2. 步驟 2 按「切割 AI 拼圖」……
+        3. ……
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: 貼圖類型
+      options: [靜態貼圖, 動態貼圖, 隨你填貼圖, 訊息貼圖, 大貼圖, 全螢幕貼圖, 特效貼圖, 表情貼, 動態表情貼, 主題, 其他]
+  - type: input
+    id: env
+    attributes:
+      label: 瀏覽器與作業系統
+      placeholder: 例如 Chrome 131／Windows 11、Safari／iPhone iOS 18
+    validations:
+      required: true
+  - type: textarea
+    id: shots
+    attributes:
+      label: 截圖或圖片
+      description: 可以直接把截圖、出問題的貼圖拖進這裡（請勿上傳不想公開的圖）
